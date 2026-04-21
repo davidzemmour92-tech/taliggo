@@ -1,0 +1,3503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Taliggo — CRM IA</title>
+<meta name="theme-color" content="#075E54">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Taliggo">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:#128C7E; --green-dark:#075E54; --green-light:#25D366; --green-pale:#dcf8c6;
+  --bg:#f0f4f3; --surface:#fff; --surface2:#f7faf9; --border:#e2ebe8;
+  --text:#0d1f1c; --text2:#4a6360; --text3:#8aaba6;
+  --red:#e53e3e; --blue:#2b6cb0; --purple:#6c63ff; --orange:#dd6b20;
+  --radius:16px; --radius-sm:10px;
+  --shadow:0 2px 12px rgba(18,140,126,.08); --shadow-md:0 4px 24px rgba(18,140,126,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;padding-bottom:calc(90px + env(safe-area-inset-bottom));overscroll-behavior-y:none}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--green-dark);color:white;padding:16px 20px 14px;padding-top:calc(16px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-logo{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700;letter-spacing:-.3px}
+.ai-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(108,99,255,.25);border:1px solid rgba(108,99,255,.4);border-radius:20px;padding:3px 9px;font-size:11px;font-weight:600;color:#c4bfff}
+.notif-bell{position:relative;cursor:pointer;background:rgba(255,255,255,.1);border:none;color:white;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:8px}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:2px solid var(--green-dark);display:none}
+.notif-dot.active{display:block}
+
+/* ── NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 12px;border:none;background:none;cursor:pointer;font-family:inherit;color:var(--text3);font-size:11px;font-weight:500;transition:color .15s;position:relative}
+.nav-btn.active{color:var(--green)}
+.nav-badge{position:absolute;top:6px;right:calc(50% - 18px);background:#ef4444;color:white;font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;min-width:16px;text-align:center;display:none}
+.nav-badge.visible{display:block}
+
+/* ── PAGES ── */
+.page{display:none;padding:20px 16px;animation:fadeIn .18s ease}
+.page.active{display:block}
+#page-map.active{animation:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+
+/* ── DASHBOARD ── */
+.stat-hero{background:linear-gradient(135deg,var(--green-dark) 0%,var(--green) 100%);border-radius:var(--radius);padding:24px 20px;color:white;margin-bottom:14px;position:relative;overflow:hidden;transition:all .15s}
+.stat-hero:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(7,94,84,.3)}
+.stat-hero:active{transform:scale(.99)}
+.stat-hero::after{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07)}
+.stat-hero::before{content:'';position:absolute;right:20px;bottom:-30px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.05)}
+.stat-num{font-size:52px;font-weight:700;line-height:1;margin-bottom:4px}
+.stat-label{font-size:14px;opacity:.8;font-weight:500}
+.stat-sub{font-size:12px;opacity:.6;margin-top:6px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat-mini{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 10px;text-align:center;transition:all .15s}
+.stat-mini:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-mini:active{transform:scale(.97)}
+.stat-mini-num{font-size:22px;font-weight:700}
+.stat-mini-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin:20px 0 10px}
+.relance-tout-btn{width:100%;padding:15px;background:var(--green-light);color:white;border:none;border-radius:var(--radius);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;transition:background .15s}
+.relance-tout-btn:hover{background:#20b954}
+.relance-tout-btn:disabled{background:var(--border);color:var(--text3);cursor:default}
+
+/* ── PIÈCES JOINTES ── */
+.attachments-section{margin-top:10px}
+.attachments-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.attachments-grid{display:flex;flex-wrap:wrap;gap:6px}
+.attachment-thumb{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--border);cursor:pointer;flex-shrink:0;background:var(--surface2)}
+.attachment-thumb img{width:100%;height:100%;object-fit:cover}
+.attachment-thumb.pdf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff5f5;border-color:#fed7d7}
+.attachment-thumb.pdf .pdf-icon{font-size:22px}
+.attachment-thumb.pdf .pdf-name{font-size:9px;color:var(--red);font-weight:600;text-align:center;padding:0 4px;line-height:1.2;overflow:hidden;max-height:24px}
+.attachment-del{position:absolute;top:2px;right:2px;width:18px;height:18px;background:rgba(0,0,0,.55);border-radius:50%;border:none;color:white;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.attach-add-btn{width:64px;height:64px;border-radius:8px;border:1.5px dashed var(--border);background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-size:10px;font-weight:600;color:var(--text3);transition:all .15s;flex-shrink:0}
+.attach-add-btn:hover{border-color:var(--green);color:var(--green);background:#f0fdf4}
+
+/* ── LIGHTBOX ── */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:600;align-items:center;justify-content:center;flex-direction:column}
+.lightbox.open{display:flex}
+.lightbox img{max-width:95vw;max-height:80vh;border-radius:8px;object-fit:contain}
+.lightbox-pdf{background:white;border-radius:8px;padding:20px;text-align:center;max-width:80vw}
+.lightbox-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);border:none;color:white;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lightbox-name{color:rgba(255,255,255,.7);font-size:13px;margin-top:10px;text-align:center}
+.closing-score-bar{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-top:10px}
+.closing-score-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.closing-score-label{font-size:12px;font-weight:600;color:var(--text2)}
+.closing-score-pct{font-size:16px;font-weight:700}
+.closing-bar-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:5px}
+.closing-bar-fill{height:6px;border-radius:3px;transition:width .6s ease}
+.closing-score-reason{font-size:11px;color:var(--text3);line-height:1.4}
+
+/* ── ANALYSE RÉPONSE ── */
+.analyse-response-row{display:flex;gap:6px;margin-top:10px}
+.analyse-input{flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;color:var(--text);background:var(--surface);outline:none;min-width:0}
+.analyse-input:focus{border-color:var(--purple)}
+.analyse-btn{padding:9px 13px;background:linear-gradient(135deg,#6c63ff,#5b21b6);color:white;border:none;border-radius:var(--radius-sm);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.analyse-btn:hover{opacity:.88}
+.response-analysis{background:linear-gradient(135deg,#f5f3ff,#ede9fe);border:1px solid #c4b5fd;border-radius:var(--radius-sm);padding:10px 12px;margin-top:8px}
+.response-analysis-header{font-size:11px;font-weight:700;color:#5b21b6;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.response-analysis-text{font-size:13px;color:#3b0764;line-height:1.5}
+
+/* ── COACH IA MODAL ── */
+.coach-card{background:linear-gradient(135deg,#0c3b6e,#1a5fa8);border-radius:var(--radius);padding:18px;margin-bottom:14px;color:white;border:1px solid rgba(56,138,221,.3);cursor:pointer;transition:opacity .15s}
+.coach-card:hover{opacity:.92}
+.coach-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.coach-card-icon{font-size:22px}
+.coach-card-title{font-size:15px;font-weight:700}
+.coach-card-sub{font-size:11px;opacity:.6;margin-left:auto}
+.coach-card-text{font-size:13px;line-height:1.7;opacity:.9}
+.coach-card-btn{margin-top:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:white;padding:8px 14px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.coach-loading{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.7}
+
+/* ── COACH MODAL ── */
+.coach-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;align-items:flex-end;justify-content:center}
+.coach-modal-overlay.open{display:flex}
+.coach-modal{background:var(--surface);border-radius:20px 20px 0 0;padding:22px 18px calc(40px + env(safe-area-inset-bottom));width:100%;max-width:480px;animation:slideUp .25s ease;max-height:85vh;max-height:85dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.coach-section{margin-bottom:18px}
+.coach-section-title{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.coach-insight{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;font-size:13px;color:var(--text);line-height:1.5}
+.coach-insight.warning{background:#fff7ed;border-color:#fed7aa;color:#7c2d12}
+.coach-insight.success{background:#f0fdf4;border-color:#86efac;color:#14532d}
+.coach-insight.info{background:#f5f3ff;border-color:#c4b5fd;color:#3b0764}
+.status-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.status-stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--shadow);transition:all .15s}
+.status-stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--green)}
+.status-stat-card:active{transform:scale(.98)}
+.status-stat-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.status-stat-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.status-stat-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;white-space:nowrap}
+.status-stat-bar-wrap{height:4px;background:var(--border);border-radius:2px;width:80px}
+.status-stat-bar{height:4px;border-radius:2px;transition:width .5s ease;width:0%}
+.status-stat-num{font-size:22px;font-weight:700;color:var(--text);flex-shrink:0}
+
+/* ── BRIEFING ── */
+.briefing-card{background:linear-gradient(135deg,#0c3b6e 0%,#1a5fa8 100%);border-radius:var(--radius);padding:18px 18px 14px;margin-bottom:14px;color:white;border:1px solid rgba(56,138,221,.35)}
+.briefing-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.briefing-title{font-size:13px;font-weight:700;opacity:.8;text-transform:uppercase;letter-spacing:.5px}
+.briefing-sub{font-size:11px;opacity:.5;margin-left:auto}
+.briefing-quote{font-size:15px;line-height:1.65;font-weight:500;font-style:italic;margin-bottom:8px}
+.briefing-author{font-size:12px;opacity:.6;font-weight:600}
+.briefing-text{font-size:13px;line-height:1.7;opacity:.9}
+.briefing-loading{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.7}
+.briefing-btn{margin-top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:7px 14px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
+.briefing-btn:hover{background:rgba(255,255,255,.2)}
+
+/* ── CALENDAR PAGE ── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-title{font-size:17px;font-weight:700}
+.cal-nav{display:flex;gap:8px}
+.cal-nav-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--text2)}
+.cal-nav-btn:hover{background:var(--border)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.cal-day-label{text-align:center;font-size:11px;font-weight:600;color:var(--text3);padding:4px 0}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;position:relative;font-size:13px;font-weight:500;color:var(--text2);border:1.5px solid transparent;transition:all .15s}
+.cal-day:hover{background:var(--surface2);border-color:var(--border)}
+.cal-day.today{background:var(--green-pale);color:var(--green-dark);font-weight:700;border-color:var(--green-light)}
+.cal-day.selected{background:var(--green-dark);color:white;border-color:var(--green-dark)}
+.cal-day.has-reminder::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--orange)}
+.cal-day.today.has-reminder::after{background:var(--green-dark)}
+.cal-day.selected.has-reminder::after{background:white}
+.cal-day.other-month{opacity:.35}
+.cal-reminders-title{font-size:14px;font-weight:700;margin-bottom:10px;color:var(--text)}
+.reminder-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;box-shadow:var(--shadow)}
+.reminder-time-col{text-align:center;flex-shrink:0}
+.reminder-time{font-size:16px;font-weight:700;color:var(--green-dark)}
+.reminder-ampm{font-size:10px;color:var(--text3);font-weight:600}
+.reminder-info{flex:1}
+.reminder-name{font-size:14px;font-weight:700}
+.reminder-note{font-size:12px;color:var(--text3);margin-top:2px;font-style:italic}
+.reminder-actions-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.reminder-delete{background:#fff5f5;color:var(--red);border:1px solid #fed7d7;border-radius:8px;padding:5px 10px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.add-reminder-btn{width:100%;padding:14px;background:var(--green-dark);color:white;border:none;border-radius:var(--radius);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;transition:background .15s}
+.add-reminder-btn:hover{background:var(--green)}
+.empty-cal{text-align:center;padding:30px 20px;color:var(--text3)}
+.empty-cal-icon{font-size:32px;margin-bottom:8px}
+.empty-cal p{font-size:13px;line-height:1.5}
+
+/* ── LEAD CARD ── */
+.lead-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+.lead-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.lead-name{font-size:16px;font-weight:700}
+.lead-phone{font-size:13px;color:var(--text2);margin-top:2px;font-family:monospace}
+.lead-note{font-size:12px;color:var(--text3);margin-top:4px;font-style:italic}
+.lead-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.score-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.score-hot{background:#fff0e0;color:#c05000;border:1px solid #fdc085}
+.score-warm{background:#fef9c3;color:#854d0e;border:1px solid #fde047}
+.score-cold{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.score-loading{background:#f1f5f9;color:var(--text3);border:1px solid var(--border);font-size:11px}
+.status-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.status-badge.nrp{background:#fff3cd;color:#856404}
+.status-badge.froid{background:#e0f2fe;color:#0369a1}
+.status-badge.tiede{background:#fef3c7;color:#92400e}
+.status-badge.bouillant{background:#fee2e2;color:#b91c1c}
+.status-badge.rappeler{background:#ffe5d0;color:#8a3a00}
+.status-badge.signe{background:#d4edda;color:#155724}
+
+/* ── STATUS PILLS ── */
+.status-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.status-pill{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid transparent;cursor:pointer;transition:all .15s;white-space:nowrap;background:var(--surface2)}
+.status-pill:active{transform:scale(.96)}
+.status-pill.nrp{border-color:#f59e0b;color:#856404;background:#fff3cd}
+.status-pill.froid{border-color:#38bdf8;color:#0369a1;background:#e0f2fe}
+.status-pill.tiede{border-color:#fbbf24;color:#92400e;background:#fef3c7}
+.status-pill.bouillant{border-color:#f87171;color:#b91c1c;background:#fee2e2}
+.status-pill.rappeler{border-color:#fb923c;color:#8a3a00;background:#ffe5d0}
+.status-pill.signe{border-color:#4ade80;color:#155724;background:#d4edda}
+.status-pill.active-pill{box-shadow:0 0 0 2px currentColor;font-weight:700;transform:scale(1.05)}
+.relance-tag{display:inline-flex;align-items:center;gap:4px;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:8px;font-size:11px;font-weight:600;padding:3px 9px;margin-bottom:10px}
+.new-tag{display:inline-flex;align-items:center;gap:4px;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:8px;font-size:11px;font-weight:600;padding:3px 9px;margin-bottom:6px;margin-right:4px}
+.reminder-tag{display:inline-flex;align-items:center;gap:4px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:8px;font-size:11px;font-weight:600;padding:3px 9px;margin-bottom:6px;margin-right:4px}
+.ai-suggestion{background:linear-gradient(135deg,#f5f3ff,#ede9fe);border:1px solid #c4b5fd;border-radius:var(--radius-sm);padding:10px 12px;margin-top:10px}
+.ai-suggestion-header{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:11px;font-weight:700;color:#5b21b6}
+.ai-suggestion-text{font-size:12px;color:#4c1d95;line-height:1.5}
+.ai-msg-box{background:#f0fdf4;border:1px solid #86efac;border-radius:var(--radius-sm);padding:10px 12px;margin-top:8px}
+.ai-msg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ai-msg-label{font-size:11px;font-weight:700;color:var(--green-dark);display:flex;align-items:center;gap:5px}
+.ai-msg-text{font-size:13px;color:var(--text);line-height:1.5}
+.ai-msg-actions{display:flex;gap:6px;margin-top:8px}
+.ai-use-btn{flex:1;padding:8px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.ai-use-wa{background:var(--green-light);color:white}
+.ai-use-sms{background:var(--blue);color:white}
+.ai-regen-btn{background:var(--surface2);color:var(--text2);border:1px solid var(--border);padding:8px 10px;border-radius:8px;font-family:inherit;font-size:12px;cursor:pointer}
+.lead-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.lead-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:6px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:9px 13px;border-radius:var(--radius-sm);font-family:inherit;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .15s;text-decoration:none;white-space:nowrap;color:var(--text)}
+.btn:active{transform:scale(.97)}
+.btn-wa{background:var(--green-light);color:white}
+.btn-wa:hover{background:#20b954}
+.btn-sms{background:var(--blue);color:white}
+.btn-sms:hover{background:#2c5282}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+.btn-vcf{background:#f0fdf4;color:#155724;border:1px solid #86efac}
+.btn-vcf:hover{background:#dcfce7}
+.btn-delete{background:#fff5f5;color:var(--red);border:1px solid #fed7d7}
+.btn-primary{background:var(--green-dark);color:white;width:100%;justify-content:center;padding:16px;font-size:15px;border-radius:var(--radius)}
+.btn-primary:hover{background:var(--green)}
+.btn-email{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.btn-email:hover{background:#fde68a}
+.hist-btn{font-size:12px;color:var(--text3);cursor:pointer;display:inline-flex;align-items:center;gap:4px;border:none;background:none;font-family:inherit;padding:0}
+.hist-btn:hover{color:var(--text2)}
+
+/* ── SEARCH & FILTERS ── */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.search-input{width:100%;padding:12px 14px 12px 42px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:16px;background:var(--surface);color:var(--text);outline:none}
+.search-input:focus{border-color:var(--green)}
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.filter-pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s}
+.filter-pill.active{background:var(--green-dark);color:white;border-color:var(--green-dark)}
+
+/* ── FORM ── */
+.form-group{margin-bottom:16px}
+.form-label{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block}
+.form-input{width:100%;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:16px;color:var(--text);background:var(--surface);outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--green)}
+.form-input::placeholder{color:var(--text3)}
+textarea.form-input{resize:none}
+.checkbox-row{display:flex;align-items:flex-start;gap:12px;background:var(--green-pale);border:1.5px solid var(--green-light);border-radius:var(--radius-sm);padding:14px;cursor:pointer}
+.checkbox-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex-shrink:0;margin-top:1px}
+.checkbox-row label{font-size:14px;font-weight:500;color:var(--green-dark);cursor:pointer;line-height:1.4}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px calc(36px + env(safe-area-inset-bottom));width:100%;max-width:480px;animation:slideUp .22s ease;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+@keyframes slideUp{from{transform:translateY(40px)}to{transform:translateY(0)}}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px}
+.modal-title{font-size:17px;font-weight:700}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:14px}
+.modal-close{background:var(--surface2);border:none;cursor:pointer;width:30px;height:30px;border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.channel-toggle{display:flex;gap:8px;margin-bottom:14px}
+.channel-btn{flex:1;padding:9px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface2);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--text2);transition:all .15s}
+.channel-btn.active-wa{border-color:var(--green-light);background:#f0fdf4;color:var(--green-dark)}
+.channel-btn.active-sms{border-color:var(--blue);background:#ebf4ff;color:#1a365d}
+.relance-btns{display:flex;flex-direction:column;gap:8px}
+.relance-msg-btn{display:flex;align-items:flex-start;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;cursor:pointer;font-family:inherit;text-align:left;transition:all .15s;width:100%}
+.relance-msg-btn:hover{border-color:var(--green-light);background:#f0fdf4}
+.relance-num{background:var(--green);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.relance-text{font-size:13px;color:var(--text);line-height:1.4;flex:1;text-align:left}
+
+/* ── REMINDER MODAL ── */
+.time-picker-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.time-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:16px;color:var(--text);background:var(--surface);outline:none;text-align:center}
+.time-input:focus{border-color:var(--green)}
+.lead-picker{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:16px;color:var(--text);background:var(--surface);outline:none;margin-bottom:14px}
+.lead-picker:focus{border-color:var(--green)}
+.reminder-note-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:16px;color:var(--text);background:var(--surface);outline:none;margin-bottom:14px;resize:none}
+.reminder-note-input:focus{border-color:var(--green)}
+.save-reminder-btn{width:100%;padding:15px;background:var(--orange);color:white;border:none;border-radius:var(--radius);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.save-reminder-btn:hover{background:#c05000}
+
+/* ── NOTIFICATION OVERLAY ── */
+.notif-overlay{display:none;position:fixed;inset:0;z-index:500;align-items:flex-start;justify-content:center;padding-top:20px;pointer-events:none}
+.notif-overlay.show{display:flex;pointer-events:all}
+.notif-card{background:white;border-radius:20px;padding:0;width:calc(100% - 32px);max-width:440px;box-shadow:0 8px 40px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.1);animation:notifIn .35s cubic-bezier(.34,1.56,.64,1);overflow:hidden}
+@keyframes notifIn{from{opacity:0;transform:translateY(-30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.notif-top{background:linear-gradient(135deg,var(--green-dark),var(--green));padding:16px 18px;color:white;display:flex;align-items:flex-start;gap:12px}
+.notif-bell-icon{font-size:24px;flex-shrink:0;margin-top:2px}
+.notif-lead-info{flex:1}
+.notif-app-label{font-size:10px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.notif-lead-name{font-size:18px;font-weight:700;margin-bottom:2px}
+.notif-lead-phone{font-size:13px;opacity:.85;font-family:monospace}
+.notif-close-btn{background:rgba(255,255,255,.2);border:none;color:white;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-body{padding:14px 18px}
+.notif-note{font-size:13px;color:var(--text2);font-style:italic;margin-bottom:4px;line-height:1.4}
+.notif-reminder-note{font-size:13px;color:var(--text);font-weight:500;margin-bottom:14px;background:var(--surface2);padding:8px 12px;border-radius:8px;border-left:3px solid var(--orange)}
+.notif-score{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:14px}
+.notif-actions-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.notif-action-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.notif-action-btn{padding:12px 6px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .15s;text-decoration:none}
+.notif-action-btn:active{transform:scale(.96)}
+.notif-action-btn.call{background:#f0fdf4;color:var(--green-dark);border:1.5px solid #86efac}
+.notif-action-btn.wa{background:var(--green-light);color:white}
+.notif-action-btn.sms{background:var(--blue);color:white}
+.notif-action-icon{font-size:20px}
+.notif-snooze-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.notif-snooze-row{display:flex;gap:8px;margin-bottom:12px}
+.snooze-btn{flex:1;padding:10px 6px;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--text2);transition:all .15s}
+.snooze-btn:hover{border-color:var(--orange);background:#fff7ed;color:#c2410c}
+.notif-dismiss-btn{width:100%;padding:11px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--text2)}
+.notif-dismiss-btn:hover{background:var(--border)}
+
+/* ── HISTORY ── */
+.hist-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.hist-item:last-child{border-bottom:none}
+.hist-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.hist-dot.wa{background:var(--green-light)}.hist-dot.sms{background:var(--blue)}.hist-dot.status,.hist-dot.init,.hist-dot.reminder{background:var(--text3)}
+.hist-msg{font-size:13px;color:var(--text);line-height:1.4}
+.hist-time{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── SETTINGS ── */
+.msg-block{margin-bottom:16px}
+.msg-block-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.msg-num-badge{background:var(--green);color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.msg-block-label{font-size:13px;font-weight:600;color:var(--text2)}
+.msg-edit-area{width:100%;padding:12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;color:var(--text);background:var(--surface);resize:none;outline:none;line-height:1.5}
+.msg-edit-area:focus{border-color:var(--green)}
+.save-msg-btn{width:100%;padding:14px;background:var(--green-dark);color:white;border:none;border-radius:var(--radius-sm);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+.save-msg-btn:hover{background:var(--green)}
+.reset-msg-btn{width:100%;padding:10px;background:transparent;color:var(--text3);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;cursor:pointer;margin-top:8px}
+.reset-msg-btn:hover{color:var(--text2);background:var(--surface2)}
+.settings-sep{height:1px;background:var(--border);margin:20px 0}
+.settings-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.settings-desc{font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.5}
+
+/* ── PWA INSTALL BANNER ── */
+.pwa-banner{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:440px;background:linear-gradient(135deg,#1a1040,#2d1f6e);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:250;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:slideUpBanner .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slideUpBanner{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.pwa-banner-icon{font-size:28px;flex-shrink:0}
+.pwa-banner-text{flex:1;color:white}
+.pwa-banner-title{font-size:14px;font-weight:700;margin-bottom:2px}
+.pwa-banner-sub{font-size:12px;opacity:.75}
+.pwa-banner-actions{display:flex;gap:6px;flex-shrink:0}
+.pwa-install-btn{background:var(--green-light);color:white;border:none;border-radius:8px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.pwa-dismiss-btn{background:rgba(255,255,255,.15);color:white;border:none;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;cursor:pointer}
+
+/* ── NOTIF PERMISSION BANNER ── */
+.notif-perm-banner{background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px solid #fed7aa;border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;display:flex;align-items:flex-start;gap:10px}
+.notif-perm-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.notif-perm-text{flex:1;font-size:13px;color:#7c2d12;line-height:1.4}
+.notif-perm-title{font-weight:700;margin-bottom:2px}
+.notif-perm-btn{margin-top:8px;background:#c2410c;color:white;border:none;border-radius:8px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:block}
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty h3{font-size:16px;color:var(--text2);margin-bottom:6px}
+.empty p{font-size:13px;line-height:1.5}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:white;padding:12px 20px;border-radius:30px;font-size:14px;font-weight:500;z-index:999;opacity:0;transition:all .25s;white-space:nowrap;max-width:calc(100vw - 40px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── ASSISTANT VOCAL ── */
+.voice-btn{position:fixed;right:16px;bottom:100px;width:58px;height:58px;border-radius:50%;background:var(--green-dark);color:white;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(7,94,84,.4);z-index:190;transition:all .2s}
+.voice-btn:hover{transform:scale(1.05);background:var(--green)}
+.voice-btn.listening{background:#e53e3e;animation:pulse-red 1.2s infinite}
+.voice-btn.thinking{background:var(--purple);animation:pulse-purple 1.2s infinite}
+@keyframes pulse-red{0%,100%{box-shadow:0 4px 20px rgba(229,62,62,.4)}50%{box-shadow:0 4px 30px rgba(229,62,62,.7),0 0 0 8px rgba(229,62,62,.15)}}
+@keyframes pulse-purple{0%,100%{box-shadow:0 4px 20px rgba(108,99,255,.4)}50%{box-shadow:0 4px 30px rgba(108,99,255,.7),0 0 0 8px rgba(108,99,255,.15)}}
+
+.voice-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;align-items:flex-end;justify-content:center;padding-bottom:80px}
+.voice-overlay.open{display:flex}
+.voice-panel{background:var(--surface);border-radius:24px 24px 0 0;padding:24px 20px 30px;width:100%;max-width:480px;animation:slideUp .25s ease}
+.voice-panel-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.voice-status-dot{width:12px;height:12px;border-radius:50%;background:#e53e3e;flex-shrink:0}
+.voice-status-dot.thinking{background:var(--purple)}
+.voice-status-dot.done{background:var(--green-light)}
+.voice-status-title{font-size:16px;font-weight:700;color:var(--text)}
+.voice-transcript{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px;min-height:60px;font-size:15px;color:var(--text);line-height:1.5;font-style:italic}
+.voice-transcript.empty{color:var(--text3);font-style:normal}
+.voice-result{background:#f0fdf4;border:1px solid #86efac;border-radius:var(--radius-sm);padding:14px;margin-bottom:14px;display:none}
+.voice-result.show{display:block}
+.voice-result-label{font-size:11px;font-weight:700;color:var(--green-dark);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.voice-result-text{font-size:14px;color:var(--text);line-height:1.5}
+.voice-actions{display:flex;gap:8px}
+.voice-cancel-btn{flex:1;padding:13px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--text2)}
+.voice-confirm-btn{flex:2;padding:13px;background:var(--green-dark);color:white;border:none;border-radius:var(--radius-sm);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:none}
+.voice-confirm-btn.show{display:block}
+.voice-hints{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.voice-hint{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s}
+.voice-hint:hover{border-color:var(--green);color:var(--green-dark);background:#f0fdf4}
+.wave-bars{display:flex;align-items:center;gap:3px;height:30px;margin:8px 0}
+.wave-bar{width:4px;border-radius:2px;background:var(--green-light);animation:wave .8s ease-in-out infinite}
+.wave-bar:nth-child(1){animation-delay:0s;height:10px}
+.wave-bar:nth-child(2){animation-delay:.1s;height:20px}
+.wave-bar:nth-child(3){animation-delay:.2s;height:30px}
+.wave-bar:nth-child(4){animation-delay:.3s;height:20px}
+.wave-bar:nth-child(5){animation-delay:.4s;height:14px}
+.wave-bar:nth-child(6){animation-delay:.5s;height:24px}
+.wave-bar:nth-child(7){animation-delay:.6s;height:16px}
+@keyframes wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.spin-purple{border-color:rgba(108,99,255,.3);border-top-color:var(--purple)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+
+/* ── CARTE ── */
+#page-map{padding:10px 12px 0}
+.map-lead-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;
+  transition:all .15s;
+}
+.map-lead-card.selected{border-color:var(--green);background:#f0fdf4}
+.map-lead-card:active{transform:scale(.99)}
+.map-lead-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.map-lead-name{font-size:14px;font-weight:700}
+.map-lead-address{font-size:12px;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.map-lead-dist{font-size:11px;font-weight:600;color:var(--green);background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.2);border-radius:20px;padding:2px 8px;display:inline-block;margin-bottom:8px}
+.map-btns{display:flex;gap:6px}
+.map-btn-maps{
+  flex:1;padding:9px 8px;border-radius:8px;border:none;cursor:pointer;
+  background:var(--green-dark);color:white;
+  font-family:inherit;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  text-decoration:none;transition:all .15s;
+}
+.map-btn-maps:hover{background:var(--green)}
+.map-btn-nav{
+  flex:1;padding:9px 8px;border-radius:8px;border:none;cursor:pointer;
+  background:#33ccff;color:white;
+  font-family:inherit;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  text-decoration:none;transition:all .15s;
+}
+.map-btn-nav:hover{background:#00bbee}
+.map-btn-call{
+  padding:9px 10px;border-radius:8px;border:none;cursor:pointer;
+  background:#f0fdf4;color:var(--green-dark);border:1.5px solid #86efac;
+  font-family:inherit;font-size:12px;font-weight:700;
+  text-decoration:none;display:flex;align-items:center;justify-content:center;
+}
+.map-no-address{
+  background:var(--surface2);border:1.5px dashed var(--border);
+  border-radius:var(--radius-sm);padding:14px;
+  font-size:12px;color:var(--text3);text-align:center;margin-bottom:10px;
+}
+.map-empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.map-section-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px}
+.map-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.map-ctrl-btn{padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);font-family:inherit;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s}
+.map-ctrl-btn:hover{border-color:var(--green);color:var(--green)}
+.map-ctrl-btn.active{background:var(--green);color:white;border-color:var(--green)}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.map-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text2)}
+.map-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.proximity-badge{display:inline-flex;align-items:center;gap:5px;background:#fff0e0;border:1px solid #fdc085;border-radius:var(--radius-sm);padding:6px 12px;font-size:12px;font-weight:600;color:#c05000;margin-bottom:10px}
+.proximity-badge.active{background:rgba(37,211,102,.1);border-color:var(--green-light);color:var(--green)}
+
+/* ── ALERTE PROXIMITÉ ── */
+.prox-alert{
+  display:none;position:fixed;top:80px;left:50%;transform:translateX(-50%);
+  width:calc(100% - 32px);max-width:448px;
+  background:white;border-radius:20px;
+  box-shadow:0 8px 40px rgba(0,0,0,.25);
+  z-index:600;overflow:hidden;
+  animation:notifIn .35s cubic-bezier(.34,1.56,.64,1);
+}
+.prox-alert.show{display:block}
+.prox-alert-top{
+  background:linear-gradient(135deg,var(--green-dark),var(--green));
+  padding:16px 18px;color:white;display:flex;align-items:flex-start;gap:12px;
+}
+.prox-alert-icon{font-size:26px;flex-shrink:0}
+.prox-alert-info{flex:1}
+.prox-alert-label{font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.prox-alert-name{font-size:18px;font-weight:700;margin-bottom:2px}
+.prox-alert-dist{font-size:13px;opacity:.85}
+.prox-alert-close{background:rgba(255,255,255,.2);border:none;color:white;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prox-alert-body{padding:14px 18px}
+.prox-alert-note{font-size:13px;color:var(--text2);font-style:italic;margin-bottom:12px;line-height:1.4}
+.prox-alert-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.prox-alert-btn{padding:12px 8px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
+.prox-alert-btn.call{background:#f0fdf4;color:var(--green-dark);border:1.5px solid #86efac}
+.prox-alert-btn.wa{background:var(--green-light);color:white}
+.prox-alert-dismiss{width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:13px;color:var(--text2);cursor:pointer}
+
+/* ── iOS FIXES ── */
+/* Prevent callout on long press */
+* { -webkit-touch-callout: none; }
+input, textarea, select, a { -webkit-touch-callout: default; }
+/* Prevent text size adjust on orientation change */
+html { -webkit-text-size-adjust: 100%; }
+/* Fix iOS input appearance */
+input, textarea, select {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: var(--radius-sm);
+}
+input[type="checkbox"], input[type="radio"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+}
+/* Fix momentum scroll on voice panel */
+.voice-panel { -webkit-overflow-scrolling: touch; overflow-y: auto; }
+/* iOS notif-perm-banner safe area */
+.notif-perm-banner { padding-bottom: env(safe-area-inset-bottom); }
+/* Fix iOS select dropdown */
+select.lead-picker { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238aaba6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="80" height="80" rx="20" fill="#075E54"/>
+      <path d="M22 15H48C50.2 15 52 16.8 52 19V53C52 55.2 50.2 57 48 57H40L34 63V57H22C19.8 57 18 55.2 18 53V19C18 16.8 19.8 15 22 15Z" fill="white" fill-opacity="0.15" stroke="white" stroke-width="1.5"/>
+      <path d="M26 35L32 41L44 29" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="57" cy="57" r="14" fill="#25D366"/>
+      <path d="M57 50V64M50 57H64" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    Taliggo
+  </div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <div class="ai-badge">✦ IA</div>
+    <button class="notif-bell" onclick="goTo('calendar')" title="Rappels">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="notif-dot" id="notif-dot"></div>
+    </button>
+    <button class="notif-bell" onclick="goTo('settings')" title="Réglages">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div id="notif-perm-banner" style="display:none" class="notif-perm-banner">
+    <div class="notif-perm-icon">🔔</div>
+    <div class="notif-perm-text">
+      <div class="notif-perm-title">Active les notifications</div>
+      Pour recevoir tes rappels avec vibration directement sur ton téléphone, même app fermée.
+      <button class="notif-perm-btn" onclick="askNotifPermission()">Activer les notifications</button>
+    </div>
+  </div>
+  <div class="coach-card" onclick="openCoachModal()">
+    <div class="coach-card-header">
+      <span class="coach-card-icon">🤝</span>
+      <span class="coach-card-title">Coach IA</span>
+      <span class="coach-card-sub" id="coach-date"></span>
+    </div>
+    <div id="coach-preview"><div class="coach-loading"><div class="spin" style="border-color:rgba(255,255,255,.2);border-top-color:white"></div> Analyse en cours...</div></div>
+    <button class="coach-card-btn" onclick="event.stopPropagation();openCoachModal()">Voir le bilan complet →</button>
+  </div>
+
+  <div class="briefing-card">
+    <div class="briefing-header">
+      <span style="font-size:16px">💡</span>
+      <span class="briefing-title">Citation du jour</span>
+      <span class="briefing-sub" id="briefing-date"></span>
+    </div>
+    <div id="briefing-content"><div class="briefing-loading"><div class="spin" style="border-color:rgba(255,255,255,.2);border-top-color:white"></div> Génération en cours...</div></div>
+    <button class="briefing-btn" onclick="generateBriefing()">↺ Nouvelle citation</button>
+  </div>
+  <div class="stat-hero" onclick="goToLeads('relancer')" style="cursor:pointer" title="Voir les leads à relancer">
+    <div class="stat-num" id="stat-count">0</div>
+    <div class="stat-label">leads à relancer aujourd'hui</div>
+    <div class="stat-sub" id="stat-sub">Chargement...</div>
+    <div style="margin-top:10px;font-size:11px;opacity:.6;display:flex;align-items:center;gap:4px">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Voir ces leads
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-mini" onclick="goToLeads('all')" style="cursor:pointer" title="Voir tous les leads">
+      <div class="stat-mini-num" id="s-total">0</div>
+      <div class="stat-mini-lbl">Total</div>
+      <div style="font-size:10px;color:var(--green);margin-top:3px">Voir →</div>
+    </div>
+    <div class="stat-mini" onclick="goToLeads('Bouillant')" style="cursor:pointer" title="Voir les leads bouillants">
+      <div class="stat-mini-num" id="s-interesse">0</div>
+      <div class="stat-mini-lbl">Bouillants</div>
+      <div style="font-size:10px;color:var(--green);margin-top:3px">Voir →</div>
+    </div>
+    <div class="stat-mini" onclick="goToLeads('Signé')" style="cursor:pointer" title="Voir les leads signés">
+      <div class="stat-mini-num" id="s-signe">0</div>
+      <div class="stat-mini-lbl">Signés</div>
+      <div style="font-size:10px;color:var(--green);margin-top:3px">Voir →</div>
+    </div>
+  </div>
+
+  <div class="status-stats-grid" id="status-stats-grid">
+    <div class="status-stat-card" onclick="goToLeads('NRP')" style="cursor:pointer">
+      <div class="status-stat-left">
+        <div class="status-stat-dot" style="background:#f59e0b"></div>
+        <div><div class="status-stat-label">NRP</div><div class="status-stat-bar-wrap"><div class="status-stat-bar" id="bar-nrp" style="background:#f59e0b"></div></div></div>
+      </div>
+      <div class="status-stat-num" id="n-nrp">0</div>
+    </div>
+    <div class="status-stat-card" onclick="goToLeads('Froid')" style="cursor:pointer">
+      <div class="status-stat-left">
+        <div class="status-stat-dot" style="background:#38bdf8"></div>
+        <div><div class="status-stat-label">Froid</div><div class="status-stat-bar-wrap"><div class="status-stat-bar" id="bar-fro" style="background:#38bdf8"></div></div></div>
+      </div>
+      <div class="status-stat-num" id="n-fro">0</div>
+    </div>
+    <div class="status-stat-card" onclick="goToLeads('Tiède')" style="cursor:pointer">
+      <div class="status-stat-left">
+        <div class="status-stat-dot" style="background:#fbbf24"></div>
+        <div><div class="status-stat-label">Tiède</div><div class="status-stat-bar-wrap"><div class="status-stat-bar" id="bar-tie" style="background:#fbbf24"></div></div></div>
+      </div>
+      <div class="status-stat-num" id="n-tie">0</div>
+    </div>
+    <div class="status-stat-card" onclick="goToLeads('Bouillant')" style="cursor:pointer">
+      <div class="status-stat-left">
+        <div class="status-stat-dot" style="background:#f87171"></div>
+        <div><div class="status-stat-label">Bouillant</div><div class="status-stat-bar-wrap"><div class="status-stat-bar" id="bar-bou" style="background:#f87171"></div></div></div>
+      </div>
+      <div class="status-stat-num" id="n-bou">0</div>
+    </div>
+    <div class="status-stat-card" onclick="goToLeads('À rappeler')" style="cursor:pointer">
+      <div class="status-stat-left">
+        <div class="status-stat-dot" style="background:#ea580c"></div>
+        <div><div class="status-stat-label">À rappeler</div><div class="status-stat-bar-wrap"><div class="status-stat-bar" id="bar-rap" style="background:#ea580c"></div></div></div>
+      </div>
+      <div class="status-stat-num" id="n-rap">0</div>
+    </div>
+    <div class="status-stat-card" onclick="goToLeads('Signé')" style="cursor:pointer">
+      <div class="status-stat-left">
+        <div class="status-stat-dot" style="background:#16a34a"></div>
+        <div><div class="status-stat-label">Signé</div><div class="status-stat-bar-wrap"><div class="status-stat-bar" id="bar-sig" style="background:#16a34a"></div></div></div>
+      </div>
+      <div class="status-stat-num" id="n-sig">0</div>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:24px" id="dash-reminders-title"></div>
+  <div id="dash-reminders"></div>
+  <div id="dashboard-leads"></div>
+</div>
+
+<!-- LEADS -->
+<div class="page" id="page-leads">
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8aaba6" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" type="text" placeholder="Rechercher un lead..." id="search-input" oninput="renderLeads()">
+  </div>
+  <div class="filter-row">
+    <div class="filter-pill active" onclick="setFilter('all',this)">Tous</div>
+    <div class="filter-pill" onclick="setFilter('hot',this)">🔥 Chauds</div>
+    <div class="filter-pill" onclick="setFilter('NRP',this)">NRP</div>
+    <div class="filter-pill" onclick="setFilter('Froid',this)">Froid</div>
+    <div class="filter-pill" onclick="setFilter('Tiède',this)">Tiède</div>
+    <div class="filter-pill" onclick="setFilter('Bouillant',this)">Bouillant</div>
+    <div class="filter-pill" onclick="setFilter('À rappeler',this)">À rappeler</div>
+    <div class="filter-pill" onclick="setFilter('Signé',this)">Signé</div>
+  </div>
+  <div id="leads-list"></div>
+</div>
+
+<!-- ADD LEAD -->
+<div class="page" id="page-add">
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">Nom *</label>
+      <input class="form-input" type="text" id="add-name" placeholder="Ex: Jean-Pierre Moreau" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Téléphone *</label>
+      <input class="form-input" type="tel" id="add-phone" placeholder="Ex: 0612345678" autocomplete="tel">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" id="add-email" placeholder="Ex: marie@gmail.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">📍 Adresse (pour la carte)</label>
+      <input class="form-input" type="text" id="add-address" placeholder="Ex: 12 rue de la Paix, Lyon" autocomplete="street-address">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Note (plus tu donnes d'infos, mieux l'IA personnalise)</label>
+      <textarea class="form-input" id="add-note" placeholder="Ex: Veut installer une clim réversible dans le salon 25m², maison individuelle, budget 2000€, intervention souhaitée avant l'été..." rows="4"></textarea>
+    </div>
+    <div class="form-group">
+      <div class="checkbox-row" onclick="toggleCheck()">
+        <input type="checkbox" id="send-wa" onclick="event.stopPropagation()">
+        <label for="send-wa">Envoyer un message après ajout<br>
+          <span style="font-size:12px;opacity:.75">L'IA génèrera un message personnalisé</span><br>
+          <span style="display:flex;gap:10px;margin-top:8px" onclick="event.stopPropagation()">
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer"><input type="radio" name="add-channel" value="wa" checked style="accent-color:var(--green-light)"> WhatsApp</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer"><input type="radio" name="add-channel" value="sms" style="accent-color:var(--blue)"> SMS</label>
+          </span>
+        </label>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addLead()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Ajouter + Analyser avec l'IA
+    </button>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="page" id="page-calendar">
+  <div class="cal-header">
+    <div class="cal-title" id="cal-month-label">Avril 2026</div>
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+      <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="cal-reminders-title" id="cal-day-label">Rappels du jour</div>
+  <div id="cal-reminders-list"></div>
+  <button class="add-reminder-btn" onclick="openAddReminderModal()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Planifier un rappel
+  </button>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="card">
+    <div class="settings-title">Messages de relance</div>
+    <div class="settings-desc">Tes 3 messages de base. L'IA les utilise comme inspiration.</div>
+    <div class="msg-block">
+      <div class="msg-block-header"><div class="msg-num-badge">1</div><div class="msg-block-label">Relance 1 — Prise de contact / Devis</div></div>
+      <textarea class="msg-edit-area" id="msg-edit-1" rows="3"></textarea>
+    </div>
+    <div class="msg-block">
+      <div class="msg-block-header"><div class="msg-num-badge">2</div><div class="msg-block-label">Relance 2 — Suivi visite / Devis envoyé</div></div>
+      <textarea class="msg-edit-area" id="msg-edit-2" rows="3"></textarea>
+    </div>
+    <div class="msg-block">
+      <div class="msg-block-header"><div class="msg-num-badge">3</div><div class="msg-block-label">Relance 3 — Dernière tentative</div></div>
+      <textarea class="msg-edit-area" id="msg-edit-3" rows="3"></textarea>
+    </div>
+    <button class="save-msg-btn" onclick="saveMessages()">Enregistrer les messages</button>
+    <button class="reset-msg-btn" onclick="resetMessages()">Remettre par défaut</button>
+    <div class="settings-sep"></div>
+    <div class="settings-title">Données de démonstration</div>
+    <div class="settings-desc">Réinitialise les leads de démonstration avec toutes les dernières données (emails, scores IA, etc.).</div>
+    <button onclick="resetDemoData()" style="width:100%;padding:14px;background:#fff5f5;color:var(--red);border:1.5px solid #fed7d7;border-radius:var(--radius-sm);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">
+      🔄 Réinitialiser les données démo
+    </button>
+    <div class="settings-desc">Décris ton activité — l'IA s'en servira pour personnaliser tous les messages.</div>
+    <div class="form-group">
+      <textarea class="msg-edit-area" id="metier-context" rows="4" placeholder="Ex: Je suis installateur et réparateur de climatisation. J'interviens pour des particuliers et professionnels sur Lyon et alentours. Marques : Daikin, Mitsubishi, Atlantic. Délai d'intervention 24-48h, devis gratuit..."></textarea>
+    </div>
+    <button class="save-msg-btn" onclick="saveContext()">Enregistrer le contexte</button>
+  </div>
+</div>
+
+<!-- CARTE -->
+<div class="page" id="page-map">
+  <div class="map-controls">
+    <button class="map-ctrl-btn active" id="map-btn-all" onclick="filterMap('all',this)">Tous</button>
+    <button class="map-ctrl-btn" id="map-btn-hot" onclick="filterMap('hot',this)">🔥 Chauds</button>
+    <button class="map-ctrl-btn" id="map-btn-proche" onclick="filterMap('proche',this)">📍 Proches</button>
+    <button class="map-ctrl-btn" id="map-btn-locate" onclick="locateMe()">🎯 Ma position</button>
+  </div>
+  <div class="proximity-badge" id="prox-status">
+    <span id="prox-status-text">🎯 Active "Ma position" pour voir les clients proches</span>
+  </div>
+  <!-- Aperçu supprimé - ouverture directe dans l'app Maps -->
+
+  <!-- Liste des clients -->
+  <div id="map-leads-list"></div>
+</div>
+
+<!-- ALERTE PROXIMITÉ -->
+<div class="prox-alert" id="prox-alert">
+  <div class="prox-alert-top">
+    <div class="prox-alert-icon">📍</div>
+    <div class="prox-alert-info">
+      <div class="prox-alert-label">Client à proximité !</div>
+      <div class="prox-alert-name" id="prox-alert-name">Jean-Pierre Moreau</div>
+      <div class="prox-alert-dist" id="prox-alert-dist">à ~8 min de toi</div>
+    </div>
+    <button class="prox-alert-close" onclick="dismissProxAlert()">✕</button>
+  </div>
+  <div class="prox-alert-body">
+    <div class="prox-alert-note" id="prox-alert-note"></div>
+    <div class="prox-alert-btns">
+      <a class="prox-alert-btn call" id="prox-alert-call" href="#">
+        <span style="font-size:20px">📞</span>Appeler
+      </a>
+      <a class="prox-alert-btn wa" id="prox-alert-wa" href="#">
+        <span style="font-size:20px">💬</span>WhatsApp
+      </a>
+    </div>
+    <button class="prox-alert-dismiss" id="prox-alert-nav" onclick="" style="background:#4285f4;color:white;font-weight:700;margin-bottom:8px">
+      🗺️ Lancer la navigation
+    </button>
+    <button class="prox-alert-dismiss" onclick="dismissProxAlert()">Ignorer pour aujourd'hui</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-dashboard" onclick="goTo('dashboard')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-btn" id="nav-leads" onclick="goTo('leads')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Leads
+  </button>
+  <button class="nav-btn" id="nav-add" onclick="goTo('add')">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Ajouter
+  </button>
+  <button class="nav-btn" id="nav-calendar" onclick="goTo('calendar')" style="position:relative">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Rappels
+    <div class="nav-badge" id="nav-cal-badge"></div>
+  </button>
+  <button class="nav-btn" id="nav-map" onclick="goTo('map')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Carte
+    <div class="nav-badge" id="nav-map-badge"></div>
+  </button>
+</nav>
+
+<!-- MODAL RELANCE -->
+<div class="modal-overlay" id="relance-modal" onclick="closeModal('relance-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div><div class="modal-title" id="modal-lead-name"></div><div class="modal-sub" id="modal-lead-phone"></div></div>
+      <button class="modal-close" onclick="closeModal('relance-modal')">✕</button>
+    </div>
+    <div id="modal-ai-suggestion" style="margin-bottom:12px"></div>
+    <div class="channel-toggle">
+      <button class="channel-btn active-wa" id="ch-wa" onclick="setChannel('wa')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20.52 3.449C18.24 1.245 15.24 0 12.045 0 5.463 0 .104 5.334.101 11.893c0 2.096.549 4.14 1.595 5.945L0 24l6.335-1.652c1.746.943 3.71 1.444 5.71 1.445h.006c6.585 0 11.946-5.336 11.949-11.896.002-3.176-1.24-6.165-3.48-8.448z" fill="#25D366"/></svg>
+        WhatsApp
+      </button>
+      <button class="channel-btn" id="ch-sms" onclick="setChannel('sms')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        SMS
+      </button>
+    </div>
+    <div class="relance-btns" id="relance-btns-container"></div>
+  </div>
+</div>
+
+<!-- MODAL EDIT -->
+<div class="modal-overlay" id="edit-modal" onclick="closeModal('edit-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">Modifier le lead</div>
+      <button class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+    </div>
+    <div style="margin-top:14px">
+      <div class="form-group"><label class="form-label">Nom *</label><input class="form-input" type="text" id="edit-name"></div>
+      <div class="form-group"><label class="form-label">Téléphone *</label><input class="form-input" type="tel" id="edit-phone"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="edit-email" placeholder="Ex: marie@gmail.com"></div>
+      <div class="form-group"><label class="form-label">📍 Adresse (pour la carte)</label><input class="form-input" type="text" id="edit-address" placeholder="Ex: 12 rue de la Paix, Lyon" autocomplete="street-address"></div>
+      <div class="form-group">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <label class="form-label" style="margin:0">Note</label>
+          <button id="dictate-btn" onclick="toggleDictation()" style="display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-family:inherit;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .15s">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <span id="dictate-label">Dicter</span>
+          </button>
+        </div>
+        <textarea class="form-input" id="edit-note" rows="4" placeholder="Écris ou dicte ta note..."></textarea>
+        <div id="dictate-status" style="display:none;font-size:12px;color:#e53e3e;font-weight:600;margin-top:6px;display:none;align-items:center;gap:6px">
+          <span style="width:8px;height:8px;background:#e53e3e;border-radius:50%;display:inline-block;animation:pulse-dot 1s infinite"></span>
+          Enregistrement en cours... parle !
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveEdit()">Enregistrer</button>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px">📎 Pièces jointes</div>
+        <div id="edit-attachments-preview" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <label style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;background:var(--surface2);border:1.5px dashed var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-weight:600;color:var(--text2);transition:all .15s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+            <span style="font-size:20px">📷</span>
+            Photo
+            <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleAttachment(event)">
+          </label>
+          <label style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;background:var(--surface2);border:1.5px dashed var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-weight:600;color:var(--text2);transition:all .15s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+            <span style="font-size:20px">🖼️</span>
+            Galerie
+            <input type="file" accept="image/*" style="display:none" onchange="handleAttachment(event)">
+          </label>
+          <label style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;background:var(--surface2);border:1.5px dashed var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-weight:600;color:var(--text2);transition:all .15s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+            <span style="font-size:20px">📄</span>
+            PDF
+            <input type="file" accept=".pdf,application/pdf" style="display:none" onchange="handleAttachment(event)">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VIEWER PIÈCE JOINTE -->
+<div class="modal-overlay" id="attachment-viewer" onclick="closeModal('attachment-viewer')" style="align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--surface);border-radius:var(--radius);padding:16px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-size:15px;font-weight:700" id="viewer-title">Pièce jointe</div>
+      <button class="modal-close" onclick="closeModal('attachment-viewer')">✕</button>
+    </div>
+    <div id="viewer-content"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="history-modal" onclick="closeModal('history-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div><div class="modal-title" id="history-lead-name">Historique</div><div class="modal-sub" id="history-lead-sub"></div></div>
+      <button class="modal-close" onclick="closeModal('history-modal')">✕</button>
+    </div>
+    <div id="history-content" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- MODAL ADD REMINDER -->
+<div class="modal-overlay" id="reminder-modal" onclick="closeModal('reminder-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">🔔 Planifier un rappel</div>
+      <button class="modal-close" onclick="closeModal('reminder-modal')">✕</button>
+    </div>
+    <div style="margin-top:14px">
+      <div class="form-group">
+        <label class="form-label">Lead *</label>
+        <select class="lead-picker" id="reminder-lead-select"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date *</label>
+        <input class="form-input" type="date" id="reminder-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Heure *</label>
+        <input class="form-input" type="time" id="reminder-time">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Note du rappel (optionnel)</label>
+        <textarea class="reminder-note-input" id="reminder-note" rows="2" placeholder="Ex: Rappeler pour confirmer le RDV, envoyer la proposition..."></textarea>
+      </div>
+      <button class="save-reminder-btn" onclick="saveReminder()">
+        🔔 Enregistrer le rappel
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION OVERLAY -->
+<div class="notif-overlay" id="notif-overlay">
+  <div class="notif-card" id="notif-card">
+    <div class="notif-top">
+      <div class="notif-bell-icon">🔔</div>
+      <div class="notif-lead-info">
+        <div class="notif-app-label">Rappel Taliggo</div>
+        <div class="notif-lead-name" id="notif-name">Jean-Pierre Moreau</div>
+        <div class="notif-lead-phone" id="notif-phone">06 12 34 56 78</div>
+      </div>
+      <button class="notif-close-btn" onclick="dismissNotif()">✕</button>
+    </div>
+    <div class="notif-body">
+      <div class="notif-note" id="notif-lead-note"></div>
+      <div class="notif-reminder-note" id="notif-reminder-note" style="display:none"></div>
+      <div id="notif-score-row" style="margin-bottom:12px"></div>
+      <div class="notif-actions-title">Que veux-tu faire ?</div>
+      <div class="notif-action-btns">
+        <a class="notif-action-btn call" id="notif-call-btn" href="#">
+          <span class="notif-action-icon">📞</span>
+          Appeler
+        </a>
+        <a class="notif-action-btn wa" id="notif-wa-btn" href="#" target="_blank">
+          <span class="notif-action-icon">💬</span>
+          WhatsApp
+        </a>
+        <a class="notif-action-btn sms" id="notif-sms-btn" href="#">
+          <span class="notif-action-icon">✉️</span>
+          SMS
+        </a>
+      </div>
+      <div class="notif-snooze-title">Reporter le rappel</div>
+      <div class="notif-snooze-row">
+        <button class="snooze-btn" onclick="snooze(5)">+5 min</button>
+        <button class="snooze-btn" onclick="snooze(10)">+10 min</button>
+        <button class="snooze-btn" onclick="snooze(15)">+15 min</button>
+      </div>
+      <button class="notif-dismiss-btn" onclick="dismissNotif()">Marquer comme traité</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="" style="display:none">
+  <div class="lightbox-pdf" id="lightbox-pdf" style="display:none">
+    <div style="font-size:48px">📄</div>
+    <div id="lightbox-pdf-name" style="font-size:14px;font-weight:600;color:#333;margin-top:8px"></div>
+    <a id="lightbox-pdf-dl" href="#" download style="display:inline-block;margin-top:12px;padding:10px 20px;background:#e53e3e;color:white;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none">⬇️ Télécharger</a>
+  </div>
+  <div class="lightbox-name" id="lightbox-name"></div>
+</div>
+
+<!-- INPUT FICHIERS CACHÉS -->
+<input type="file" id="file-camera" accept="image/*" capture="environment" style="display:none" onchange="handleFileInput(event)">
+<input type="file" id="file-gallery" accept="image/*" style="display:none" onchange="handleFileInput(event)">
+<input type="file" id="file-doc" accept=".pdf,image/*" style="display:none" onchange="handleFileInput(event)">
+
+<!-- MODAL ATTACH PICKER -->
+<div class="modal-overlay" id="attach-picker-modal" onclick="closeModal('attach-picker-modal')">
+  <div class="modal" onclick="event.stopPropagation()" style="padding-bottom:30px">
+    <div class="modal-header">
+      <div class="modal-title">📎 Ajouter une pièce jointe</div>
+      <button class="modal-close" onclick="closeModal('attach-picker-modal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+      <button onclick="triggerFileInput('camera')" style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--text)">
+        <span style="font-size:24px">📷</span> Prendre une photo
+      </button>
+      <button onclick="triggerFileInput('gallery')" style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--text)">
+        <span style="font-size:24px">🖼️</span> Depuis la galerie
+      </button>
+      <button onclick="triggerFileInput('doc')" style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--text)">
+        <span style="font-size:24px">📄</span> Fichier / PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EMAIL -->
+<div class="modal-overlay" id="email-modal" onclick="closeModal('email-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div><div class="modal-title">✉️ Envoyer un email</div><div class="modal-sub" id="email-modal-name"></div></div>
+      <button class="modal-close" onclick="closeModal('email-modal')">✕</button>
+    </div>
+    <div style="margin-top:16px">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px">
+        <div style="font-size:12px;color:var(--text3);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px">Adresse email</div>
+        <div style="font-size:16px;font-weight:600;color:var(--text)" id="email-modal-address"></div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);font-weight:600;margin-bottom:6px">Sujet</div>
+      <input class="form-input" type="text" id="email-modal-subject" value="Suite à votre demande" style="margin-bottom:14px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <a class="btn btn-primary" id="email-modal-open" href="#" style="text-align:center;justify-content:center" onclick="trackEmailSent()">
+          📧 Ouvrir dans Mail
+        </a>
+        <button class="btn btn-secondary" onclick="copyEmail()" style="justify-content:center">
+          📋 Copier l'adresse email
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COACH IA -->
+<div class="coach-modal-overlay" id="coach-modal" onclick="closeCoachModal()">
+  <div class="coach-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div><div class="modal-title">🤝 Coach IA — Bilan du jour</div><div class="modal-sub" id="coach-modal-date"></div></div>
+      <button class="modal-close" onclick="closeCoachModal()">✕</button>
+    </div>
+    <div id="coach-modal-content" style="margin-top:16px">
+      <div style="text-align:center;padding:30px;color:var(--text3)"><div class="spin spin-purple" style="margin:0 auto 12px"></div><br>Analyse complète en cours...</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOUTON MICRO FLOTTANT -->
+<button class="voice-btn" id="voice-btn" onclick="toggleVoice()" title="Assistant vocal">
+  <svg id="voice-icon-mic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+  <svg id="voice-icon-stop" width="24" height="24" viewBox="0 0 24 24" fill="white" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+</button>
+
+<!-- PANNEAU VOCAL -->
+<div class="voice-overlay" id="voice-overlay" onclick="closeVoice()">
+  <div class="voice-panel" onclick="event.stopPropagation()">
+    <div class="voice-panel-header">
+      <div class="voice-status-dot" id="voice-status-dot"></div>
+      <div class="voice-status-title" id="voice-status-title">Parle, j'écoute...</div>
+    </div>
+
+    <div id="voice-wave" class="wave-bars" style="display:none">
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+
+    <div class="voice-transcript empty" id="voice-transcript">Dis une commande... ex: "Appelle Marie" ou "Envoie un WhatsApp à Thomas"</div>
+
+    <div class="voice-result" id="voice-result">
+      <div class="voice-result-label">✦ Action détectée</div>
+      <div class="voice-result-text" id="voice-result-text"></div>
+    </div>
+
+    <div class="voice-hints" id="voice-hints">
+      <div class="voice-hint" onclick="runHint('Quels sont mes leads chauds ?')">🔥 Leads chauds</div>
+      <div class="voice-hint" onclick="runHint('Combien de leads à relancer ?')">📊 À relancer</div>
+      <div class="voice-hint" onclick="runHint('Montre-moi mes rappels du jour')">🔔 Rappels</div>
+      <div class="voice-hint" onclick="runHint('Quel est mon meilleur lead ?')">⭐ Meilleur lead</div>
+    </div>
+
+    <div class="voice-actions">
+      <button class="voice-cancel-btn" onclick="closeVoice()">Fermer</button>
+      <button class="voice-confirm-btn" id="voice-confirm-btn" onclick="executeVoiceAction()">Exécuter ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- PWA INSTALL BANNER -->
+<div class="pwa-banner" id="pwa-banner" style="display:none">
+  <div class="pwa-banner-icon">📲</div>
+  <div class="pwa-banner-text">
+    <div class="pwa-banner-title">Installer Taliggo</div>
+    <div class="pwa-banner-sub">Accès rapide + notifications</div>
+  </div>
+  <div class="pwa-banner-actions">
+    <button class="pwa-install-btn" id="pwa-install-btn">Installer</button>
+    <button class="pwa-dismiss-btn" onclick="dismissPWA()">✕</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════
+   iOS DETECTION & FIXES
+══════════════════════════════════════ */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+// Fix 100vh sur iOS Safari (la barre d'adresse fausse la hauteur)
+function setVH() {
+  const vh = window.innerHeight * 0.01;
+  document.documentElement.style.setProperty('--vh', `${vh}px`);
+}
+setVH();
+window.addEventListener('resize', setVH);
+window.addEventListener('orientationchange', () => setTimeout(setVH, 300));
+
+// Sur iOS, désactiver le scroll du body quand un modal est ouvert
+function lockBodyScroll(lock) {
+  if (isIOS) {
+    document.body.style.overflow = lock ? 'hidden' : '';
+    document.body.style.position = lock ? 'fixed' : '';
+    document.body.style.width = lock ? '100%' : '';
+  }
+}
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+const DEFAULT_MESSAGES = {
+  1:"Bonjour, je me permets de revenir vers vous suite à votre demande de devis climatisation 🔧 Suis-je toujours en mesure de vous aider ?",
+  2:"Je reste disponible pour planifier votre visite technique ou intervention à votre convenance 👍",
+  3:"Dernier message de ma part — dites-moi si je dois clôturer votre demande, sinon je reste à votre disposition 🙂"
+};
+let leads = JSON.parse(localStorage.getItem('relance_leads')||'[]');
+let reminders = JSON.parse(localStorage.getItem('relance_reminders')||'[]');
+let customMessages = JSON.parse(localStorage.getItem('relance_messages')||'null')||{...DEFAULT_MESSAGES};
+let metierContext = localStorage.getItem('relance_context')||'Je suis installateur et réparateur de climatisation. J\'interviens pour des particuliers et des professionnels. Je propose l\'installation, la réparation et l\'entretien de climatisations (Daikin, Mitsubishi, Atlantic, Hitachi). Devis gratuit, intervention sous 24-48h, garantie 5 ans pièces et main d\'œuvre.';
+let currentFilter='all', modalLead=null, editLeadId=null, currentChannel='wa';
+let calYear, calMonth, calSelectedDate;
+let activeNotifReminder=null, notifTimeout=null;
+
+const STATUSES=[
+  {val:'NRP',      cls:'nrp',      label:'NRP'},
+  {val:'Froid',    cls:'froid',    label:'Froid'},
+  {val:'Tiède',    cls:'tiede',    label:'Tiède'},
+  {val:'Bouillant',cls:'bouillant',label:'Bouillant'},
+  {val:'À rappeler',cls:'rappeler',label:'À rappeler'},
+  {val:'Signé',    cls:'signe',    label:'Signé'},
+];
+const STATUS_COLORS=Object.fromEntries(STATUSES.map(s=>[s.val,s.cls]));
+
+function save(){ localStorage.setItem('relance_leads',JSON.stringify(leads)); }
+function saveRem(){ localStorage.setItem('relance_reminders',JSON.stringify(reminders)); }
+function saveMsgs(){ localStorage.setItem('relance_messages',JSON.stringify(customMessages)); }
+
+function toast(msg,dur=2400){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* ══════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════ */
+function goToLeads(filter){
+  if(filter==='relancer'){
+    currentFilter='Pas répondu';
+  } else {
+    currentFilter=filter;
+  }
+  goTo('leads');
+  const pills=document.querySelectorAll('.filter-pill');
+  pills.forEach(p=>p.classList.remove('active'));
+  if(filter==='all') pills[0]?.classList.add('active');
+  else if(filter==='relancer'||filter==='Pas répondu') pills[2]?.classList.add('active');
+  else if(filter==='Intéressé') pills[3]?.classList.add('active');
+  else if(filter==='À rappeler') pills[4]?.classList.add('active');
+  else if(filter==='Signé') pills[5]?.classList.add('active');
+  renderLeads();
+}
+
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const pageEl = document.getElementById('page-'+page);
+  const navEl  = document.getElementById('nav-'+page);
+  if(pageEl) pageEl.classList.add('active');
+  if(navEl)  navEl.classList.add('active');
+  if(page==='dashboard') renderDashboard();
+  if(page==='leads')     renderLeads();
+  if(page==='add')       resetForm();
+  if(page==='settings')  loadSettings();
+  if(page==='calendar')  renderCalendar();
+  if(page==='map')       { setTimeout(initMap, 50); }
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  if(id==='relance-modal') modalLead=null;
+  if(id==='edit-modal'){ editLeadId=null; stopDictation(); }
+  // Vérifier si tous les modals sont fermés avant de déverrouiller le scroll
+  const anyOpen = document.querySelector('.modal-overlay.open, .coach-modal-overlay.open');
+  if(!anyOpen) lockBodyScroll(false);
+}
+
+/* ══════════════════════════════════════
+   CLAUDE AI
+══════════════════════════════════════ */
+async function callClaude(prompt,sys=''){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1000,
+      system:sys||'Tu es un assistant CRM expert pour un installateur/réparateur de climatisation français. Réponds toujours en JSON valide uniquement, sans markdown ni backticks.',
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  const d=await r.json();
+  return d.content?.[0]?.text||'';
+}
+
+async function analyzeLead(lead){
+  const ctx=metierContext?`Contexte métier:${metierContext}\n`:'';
+  const hist=(lead.history||[]).slice(0,5).map(h=>h.msg).join(', ');
+  const prompt=`${ctx}Analyse ce lead:
+Nom:${lead.name}, Note:"${lead.note||'aucune'}", Statut:${lead.status}, Historique:"${hist||'aucun'}", Créé il y a:${Math.floor((Date.now()-new Date(lead.created_at).getTime())/86400000)}j.
+Réponds UNIQUEMENT avec ce JSON:
+{"score":7,"scoreLabel":"Tiède","scoreReason":"raison courte","suggestion":"action recommandée","suggestRelance":1}
+score=1-10, scoreLabel="Chaud"(8-10)/"Tiède"(5-7)/"Froid"(1-4)`;
+  try{const raw=await callClaude(prompt);return JSON.parse(raw.replace(/```json|```/g,'').trim());}
+  catch(e){return{score:5,scoreLabel:'Tiède',scoreReason:'Analyse indisponible',suggestion:'Envoyer la relance 1',suggestRelance:1};}
+}
+
+async function generatePersonalizedMessage(lead){
+  const ctx=metierContext?`Ton activité:${metierContext}\n`:'';
+  const prompt=`${ctx}Génère un message WhatsApp/SMS de premier contact:
+Prénom/Nom:${lead.name}, Note:"${lead.note||'aucune info'}"
+2-3 phrases max, chaleureux, personnalisé selon le profil. Utilise le prénom. Signe avec "je".
+Réponds UNIQUEMENT avec: {"message":"..."}`;
+  try{const raw=await callClaude(prompt);return JSON.parse(raw.replace(/```json|```/g,'').trim()).message||customMessages[1];}
+  catch(e){return customMessages[1];}
+}
+
+async function generateBriefing(){
+  const el=document.getElementById('briefing-content');
+
+  // Vérifier si on a déjà une citation pour aujourd'hui
+  const todayKey='taliggo-quote-'+new Date().toISOString().split('T')[0];
+  const cached=localStorage.getItem(todayKey);
+  if(cached){
+    try{
+      const p=JSON.parse(cached);
+      el.innerHTML=`
+        <div class="briefing-quote">"${p.quote}"</div>
+        <div class="briefing-author">— ${p.author}${p.context?`, <span style="font-weight:400;opacity:.7">${p.context}</span>`:''}
+        </div>`;
+      return;
+    }catch(e){}
+  }
+
+  el.innerHTML=`<div class="briefing-loading"><div class="spin" style="border-color:rgba(255,255,255,.2);border-top-color:white"></div> Génération en cours...</div>`;
+
+  const themes=['vente','entrepreneuriat','persévérance','succès','confiance en soi','leadership','action','croissance','mindset business','motivation','résilience','ambition'];
+  const theme=themes[new Date().getDate()%themes.length];
+
+  const prompt=`Génère une citation de motivation business inspirante sur le thème "${theme}" pour un entrepreneur ou commercial français.
+La citation doit être percutante, courte (1-2 phrases max) et vraiment motivante pour commencer la journée.
+Elle peut être d'un entrepreneur célèbre, d'un auteur business, ou originale.
+Réponds UNIQUEMENT avec ce JSON :
+{"quote":"La citation ici","author":"Prénom Nom","context":"Coach business / Entrepreneur / CEO Apple etc."}`;
+
+  try{
+    const raw=await callClaude(prompt);
+    const p=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    localStorage.setItem(todayKey,JSON.stringify(p));
+    el.innerHTML=`
+      <div class="briefing-quote">"${p.quote||'Le succès appartient à ceux qui osent agir.'}"</div>
+      <div class="briefing-author">— ${p.author||'Anonyme'}${p.context?`, <span style="font-weight:400;opacity:.7">${p.context}</span>`:''}
+      </div>`;
+  }catch(e){
+    const fallbacks=[
+      {quote:"Chaque non que tu reçois te rapproche d'un oui.",author:"Bo Bennett",context:"Entrepreneur"},
+      {quote:"Le succès n'est pas final, l'échec n'est pas fatal. C'est le courage de continuer qui compte.",author:"Winston Churchill",context:"Homme d'État"},
+      {quote:"Votre temps est limité, ne le gâchez pas en vivant la vie de quelqu'un d'autre.",author:"Steve Jobs",context:"Co-fondateur Apple"},
+      {quote:"Le seul endroit où le succès arrive avant le travail, c'est dans le dictionnaire.",author:"Vidal Sassoon",context:"Entrepreneur"},
+      {quote:"Ne cherche pas à être meilleur que les autres, cherche à être meilleur que tu ne l'étais hier.",author:"William Faulkner",context:"Écrivain"},
+    ];
+    const f=fallbacks[new Date().getDate()%fallbacks.length];
+    el.innerHTML=`
+      <div class="briefing-quote">"${f.quote}"</div>
+      <div class="briefing-author">— ${f.author}, <span style="font-weight:400;opacity:.7">${f.context}</span></div>`;
+  }
+}
+
+/* ══════════════════════════════════════
+   CALENDAR & REMINDERS
+══════════════════════════════════════ */
+function initCal(){
+  const now=new Date();
+  calYear=now.getFullYear();
+  calMonth=now.getMonth();
+  calSelectedDate=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+}
+
+function changeMonth(dir){
+  calMonth+=dir;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  renderCalendar();
+}
+
+function getTodayReminders(){
+  const now=new Date();
+  const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  return reminders.filter(r=>r.date===today&&!r.done).sort((a,b)=>a.time.localeCompare(b.time));
+}
+
+function getDateReminders(dateStr){
+  return reminders.filter(r=>r.date===dateStr&&!r.done).sort((a,b)=>a.time.localeCompare(b.time));
+}
+
+function renderCalendar(){
+  const months=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('cal-month-label').textContent=`${months[calMonth]} ${calYear}`;
+  const days=['Lu','Ma','Me','Je','Ve','Sa','Di'];
+  const now=new Date();
+  const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const firstDay=new Date(calYear,calMonth,1);
+  let startDow=firstDay.getDay()-1; if(startDow<0) startDow=6;
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const daysInPrev=new Date(calYear,calMonth,0).getDate();
+  let html=days.map(d=>`<div class="cal-day-label">${d}</div>`).join('');
+  const cells=[];
+  for(let i=startDow-1;i>=0;i--) cells.push({day:daysInPrev-i,month:calMonth-1,year:calYear,other:true});
+  for(let d=1;d<=daysInMonth;d++) cells.push({day:d,month:calMonth,year:calYear,other:false});
+  let next=1;
+  while(cells.length%7!==0) cells.push({day:next++,month:calMonth+1,year:calYear,other:true});
+  cells.forEach(c=>{
+    const m=String(c.month+1).padStart(2,'0');
+    const d=String(c.day).padStart(2,'0');
+    const y=c.month<0?calYear-1:c.month>11?calYear+1:calYear;
+    const dateStr=`${y}-${m}-${d}`;
+    const isToday=dateStr===todayStr;
+    const isSel=dateStr===calSelectedDate;
+    const hasRem=reminders.some(r=>r.date===dateStr&&!r.done);
+    html+=`<div class="cal-day${isToday?' today':''}${isSel?' selected':''}${hasRem?' has-reminder':''}${c.other?' other-month':''}" onclick="selectCalDay('${dateStr}')">${c.day}</div>`;
+  });
+  document.getElementById('cal-grid').innerHTML=html;
+  renderSelectedDayReminders();
+  updateReminderBadge();
+}
+
+function selectCalDay(dateStr){
+  calSelectedDate=dateStr;
+  renderCalendar();
+}
+
+function renderSelectedDayReminders(){
+  const rems=getDateReminders(calSelectedDate);
+  const label=document.getElementById('cal-day-label');
+  const list=document.getElementById('cal-reminders-list');
+  const now=new Date();
+  const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const dateLabel=calSelectedDate===todayStr?"Rappels d'aujourd'hui":`Rappels du ${formatDateLabel(calSelectedDate)}`;
+  label.textContent=dateLabel;
+  if(!rems.length){
+    list.innerHTML=`<div class="empty-cal"><div class="empty-cal-icon">📅</div><p>Aucun rappel ce jour.<br>Planifie un rappel pour un lead.</p></div>`;
+    return;
+  }
+  list.innerHTML=rems.map(r=>{
+    const lead=leads.find(l=>l.id===r.leadId);
+    const [h,m]=r.time.split(':');
+    const sc=lead?.ai?scoreBadge(lead):'';
+    return `
+    <div class="reminder-item">
+      <div class="reminder-time-col">
+        <div class="reminder-time">${h}:${m}</div>
+        <div class="reminder-ampm">${parseInt(h)<12?'AM':'PM'}</div>
+      </div>
+      <div class="reminder-info">
+        <div class="reminder-name">${escHtml(lead?.name||'Lead supprimé')}</div>
+        ${lead?.phone?`<div style="font-size:12px;color:var(--text3);font-family:monospace">${escHtml(lead.phone)}</div>`:''}
+        ${lead?.note?`<div class="reminder-note">${escHtml(lead.note.slice(0,60))}...</div>`:''}
+        ${r.note?`<div style="font-size:12px;color:var(--orange);font-weight:600;margin-top:4px">📝 ${escHtml(r.note)}</div>`:''}
+        ${sc?`<div style="margin-top:6px">${sc}</div>`:''}
+        ${lead?`<div class="reminder-actions-row">
+          <a class="btn btn-wa" style="padding:7px 11px;font-size:12px" href="${waLink(lead.phone,'Bonjour !')}" target="_blank">WA</a>
+          <a class="btn btn-sms" style="padding:7px 11px;font-size:12px" href="sms:${escHtml(lead.phone)}">SMS</a>
+          <a class="btn btn-secondary" style="padding:7px 11px;font-size:12px" href="tel:${escHtml(lead.phone)}">📞</a>
+        </div>`:''}
+      </div>
+      <button class="reminder-delete" onclick="deleteReminder('${r.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function formatDateLabel(dateStr){
+  const d=new Date(dateStr+'T00:00:00');
+  return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+
+function updateReminderBadge(){
+  const todayRems=getTodayReminders();
+  const badge=document.getElementById('nav-cal-badge');
+  const dot=document.getElementById('notif-dot');
+  if(todayRems.length){
+    badge.textContent=todayRems.length;
+    badge.classList.add('visible');
+    dot.classList.add('active');
+  } else {
+    badge.classList.remove('visible');
+    dot.classList.remove('active');
+  }
+}
+
+function openAddReminderModal(leadId=null){
+  const sel=document.getElementById('reminder-lead-select');
+  sel.innerHTML=leads.map(l=>`<option value="${l.id}" ${l.id===leadId?'selected':''}>${escHtml(l.name)} — ${escHtml(l.phone)}</option>`).join('');
+  const now=new Date();
+  document.getElementById('reminder-date').value=calSelectedDate||now.toISOString().split('T')[0];
+  const hh=String(now.getHours()).padStart(2,'0');
+  const mm=String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('reminder-time').value=`${hh}:${mm}`;
+  document.getElementById('reminder-note').value='';
+  document.getElementById('reminder-modal').classList.add('open');
+  lockBodyScroll(true);
+}
+
+function saveReminder(){
+  const leadId=document.getElementById('reminder-lead-select').value;
+  const date=document.getElementById('reminder-date').value;
+  const time=document.getElementById('reminder-time').value;
+  const note=document.getElementById('reminder-note').value.trim();
+  if(!leadId||!date||!time){toast('Remplis tous les champs obligatoires');return;}
+  const reminder={
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+    leadId,date,time,note,done:false,
+    created_at:new Date().toISOString()
+  };
+  reminders.push(reminder);
+  saveRem();
+  const lead=leads.find(l=>l.id===leadId);
+  addToHistory(lead,'reminder',`Rappel planifié le ${date} à ${time}${note?' — '+note:''}`);
+  save();
+  closeModal('reminder-modal');
+  toast(`🔔 Rappel planifié — ${lead?.name} à ${time}`);
+  renderCalendar();
+  renderDashboard();
+  scheduleReminderCheck();
+}
+
+function deleteReminder(id){
+  reminders=reminders.filter(r=>r.id!==id);
+  saveRem();
+  renderCalendar();
+  renderDashboard();
+  updateReminderBadge();
+  toast('Rappel supprimé');
+}
+
+/* ══════════════════════════════════════
+   NOTIFICATION SYSTEM
+══════════════════════════════════════ */
+function scheduleReminderCheck(){
+  if(notifTimeout) clearInterval(notifTimeout);
+  notifTimeout=setInterval(checkDueReminders,30000);
+  checkDueReminders();
+}
+
+function checkDueReminders(){
+  if(document.getElementById('notif-overlay').classList.contains('show')) return;
+  const now=new Date();
+  const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const currTime=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const due=reminders.find(r=>!r.done&&r.date===todayStr&&r.time<=currTime);
+  if(due) showNotification(due);
+  updateReminderBadge();
+}
+
+function showNotification(reminder){
+  activeNotifReminder=reminder;
+  const lead=leads.find(l=>l.id===reminder.leadId);
+  if(!lead){dismissNotif();return;}
+  document.getElementById('notif-name').textContent=lead.name;
+  document.getElementById('notif-phone').textContent=lead.phone;
+  const noteEl=document.getElementById('notif-lead-note');
+  noteEl.textContent=lead.note?lead.note.slice(0,80)+(lead.note.length>80?'…':''):'';
+  noteEl.style.display=lead.note?'block':'none';
+  const remNoteEl=document.getElementById('notif-reminder-note');
+  remNoteEl.textContent=reminder.note||'';
+  remNoteEl.style.display=reminder.note?'block':'none';
+  const scoreEl=document.getElementById('notif-score-row');
+  scoreEl.innerHTML=lead.ai?scoreBadge(lead):'';
+  document.getElementById('notif-call-btn').href=`tel:${lead.phone}`;
+  document.getElementById('notif-wa-btn').href=waLink(lead.phone,customMessages[1]);
+  document.getElementById('notif-sms-btn').href=smsLink(lead.phone,customMessages[1]);
+  document.getElementById('notif-call-btn').onclick=(e)=>{ if(isIOS){e.preventDefault();openLink(`tel:${lead.phone}`);}  markContact(lead.id,'status','Appelé depuis rappel'); };
+  document.getElementById('notif-wa-btn').onclick=(e)=>{ if(isIOS){e.preventDefault();openLink(waLink(lead.phone,customMessages[1]));} markContact(lead.id,'wa','WA depuis rappel'); };
+  document.getElementById('notif-sms-btn').onclick=(e)=>{ if(isIOS){e.preventDefault();openLink(smsLink(lead.phone,customMessages[1]));} markContact(lead.id,'sms','SMS depuis rappel'); };
+  document.getElementById('notif-overlay').classList.add('show');
+  // Browser notification if permitted
+  if(Notification.permission==='granted'){
+    new Notification(`🔔 Rappel — ${lead.name}`,{
+      body:reminder.note||`Rappel de contacter ${lead.name} (${lead.phone})`,
+      icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔔</text></svg>'
+    });
+  }
+}
+
+function dismissNotif(){
+  if(activeNotifReminder){
+    activeNotifReminder.done=true;
+    saveRem();
+    renderCalendar();
+    renderDashboard();
+    updateReminderBadge();
+  }
+  document.getElementById('notif-overlay').classList.remove('show');
+  activeNotifReminder=null;
+}
+
+function snooze(minutes){
+  if(!activeNotifReminder) return;
+  const now=new Date(Date.now()+minutes*60000);
+  activeNotifReminder.time=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  activeNotifReminder.done=false;
+  const lead=leads.find(l=>l.id===activeNotifReminder.leadId);
+  if(lead) addToHistory(lead,'reminder',`Rappel reporté +${minutes}min`);
+  save(); saveRem();
+  document.getElementById('notif-overlay').classList.remove('show');
+  activeNotifReminder=null;
+  toast(`⏰ Rappel dans ${minutes} minutes`);
+  renderCalendar();
+}
+
+function requestNotifPermission(){
+  // La demande se fait via la bannière dans le dashboard
+  // pour une meilleure UX (pas de popup surprise au chargement)
+}
+
+/* ══════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════ */
+function renderDashboard(){
+  const toRelance=leads.filter(needsFollowUp);
+  const sorted=[...toRelance].sort((a,b)=>((b.ai?.score||5)-(a.ai?.score||5)));
+
+  document.getElementById('stat-count').textContent=toRelance.length;
+  document.getElementById('s-total').textContent=leads.length;
+  document.getElementById('s-interesse').textContent=leads.filter(l=>l.status==='Bouillant').length;
+  document.getElementById('s-signe').textContent=leads.filter(l=>l.status==='Signé').length;
+  document.getElementById('stat-sub').textContent=leads.length
+    ?`sur ${leads.length} lead${leads.length>1?'s':''} au total`
+    :'Aucun lead — ajoutez-en un !';
+  document.getElementById('briefing-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+
+  // Statistiques par statut
+  const nNrp=leads.filter(l=>l.status==='NRP').length;
+  const nFro=leads.filter(l=>l.status==='Froid').length;
+  const nTie=leads.filter(l=>l.status==='Tiède').length;
+  const nBou=leads.filter(l=>l.status==='Bouillant').length;
+  const nRap=leads.filter(l=>l.status==='À rappeler').length;
+  const nSig=leads.filter(l=>l.status==='Signé').length;
+  const total=leads.length||1;
+  document.getElementById('n-nrp').textContent=nNrp;
+  document.getElementById('n-fro').textContent=nFro;
+  document.getElementById('n-tie').textContent=nTie;
+  document.getElementById('n-bou').textContent=nBou;
+  document.getElementById('n-rap').textContent=nRap;
+  document.getElementById('n-sig').textContent=nSig;
+  setTimeout(()=>{
+    document.getElementById('bar-nrp').style.width=Math.round(nNrp/total*100)+'%';
+    document.getElementById('bar-fro').style.width=Math.round(nFro/total*100)+'%';
+    document.getElementById('bar-tie').style.width=Math.round(nTie/total*100)+'%';
+    document.getElementById('bar-bou').style.width=Math.round(nBou/total*100)+'%';
+    document.getElementById('bar-rap').style.width=Math.round(nRap/total*100)+'%';
+    document.getElementById('bar-sig').style.width=Math.round(nSig/total*100)+'%';
+  },100);
+
+  // Today's reminders on dashboard
+  const todayRems=getTodayReminders();
+  const remTitle=document.getElementById('dash-reminders-title');
+  const remContainer=document.getElementById('dash-reminders');
+  if(todayRems.length){
+    remTitle.textContent=`🔔 Rappels aujourd'hui (${todayRems.length})`;
+    remContainer.innerHTML=todayRems.map(r=>{
+      const lead=leads.find(l=>l.id===r.leadId);
+      return `<div class="card" style="padding:12px 14px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:14px;font-weight:700">${escHtml(lead?.name||'Lead supprimé')}</div>
+            ${r.note?`<div style="font-size:12px;color:var(--orange);font-weight:500;margin-top:2px">📝 ${escHtml(r.note)}</div>`:''}
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-size:18px;font-weight:700;color:var(--orange)">${r.time}</div>
+          </div>
+        </div>
+        ${lead?`<div style="display:flex;gap:6px;margin-top:8px">
+          <a class="btn btn-wa" style="padding:7px 10px;font-size:12px" href="${waLink(lead.phone,customMessages[1])}" target="_blank">WA</a>
+          <a class="btn btn-sms" style="padding:7px 10px;font-size:12px" href="sms:${escHtml(lead.phone)}">SMS</a>
+          <a class="btn btn-secondary" style="padding:7px 10px;font-size:12px" href="tel:${escHtml(lead.phone)}">📞</a>
+          <button class="btn btn-delete" style="padding:7px 10px;font-size:12px;margin-left:auto" onclick="deleteReminder('${r.id}')">✕</button>
+        </div>`:''}
+      </div>`;
+    }).join('');
+  } else {
+    remTitle.textContent='';
+    remContainer.innerHTML='';
+  }
+
+  const c=document.getElementById('dashboard-leads');
+  c.innerHTML=!sorted.length
+    ?`<div class="empty"><div class="empty-icon">🎉</div><h3>Tout est à jour !</h3><p>Aucun lead à relancer.<br>Revenez demain ou ajoutez de nouveaux leads.</p></div>`
+    :sorted.map(l=>renderLeadCard(l)).join('');
+  updateReminderBadge();
+}
+
+/* ══════════════════════════════════════
+   LEAD CARD
+══════════════════════════════════════ */
+function scoreBadge(lead){
+  if(!lead.ai) return`<span class="score-badge score-loading"><div class="spin" style="border-color:rgba(0,0,0,.15);border-top-color:var(--text3);width:10px;height:10px;border-width:1.5px"></div> Analyse...</span>`;
+  const cls=lead.ai.score>=8?'score-hot':lead.ai.score>=5?'score-warm':'score-cold';
+  const em=lead.ai.score>=8?'🔥':lead.ai.score>=5?'⚡':'❄️';
+  return`<span class="score-badge ${cls}" title="${escHtml(lead.ai.scoreReason||'')}">${em} ${lead.ai.score}/10</span>`;
+}
+
+function needsFollowUp(lead){
+  if(lead.status!=='NRP') return false;
+  const ref=lead.last_contact_at||lead.created_at;
+  return(Date.now()-new Date(ref).getTime())/86400000>=1;
+}
+function followUpLabel(lead){
+  const ref=lead.last_contact_at||lead.created_at;
+  const diff=Math.floor((Date.now()-new Date(ref).getTime())/86400000);
+  return diff>=1?`👉 À relancer — J+${diff}`:null;
+}
+function isNew(lead){return(Date.now()-new Date(lead.created_at).getTime())/86400000<1;}
+function formatPhone(p){return p.replace(/\s/g,'').replace(/^0/,'33');}
+function waLink(p,m){return`https://wa.me/${formatPhone(p)}?text=${encodeURIComponent(m)}`;}
+function smsLink(p,m){return`sms:${p}${isIOS?'&':'?'}body=${encodeURIComponent(m)}`;}
+// Sur iOS et Android, toujours window.open pour ne pas quitter l'app
+function openLink(url) {
+  window.open(url, '_blank');
+}function fmtDate(iso){
+  if(!iso) return'';
+  const d=new Date(iso);
+  return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+
+function getLeadNextReminder(leadId){
+  const now=new Date();
+  const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  return reminders.filter(r=>!r.done&&r.leadId===leadId&&(r.date>todayStr||(r.date===todayStr))).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time))[0];
+}
+
+function renderLeadCard(lead){
+  const tag=followUpLabel(lead);
+  const sc=STATUS_COLORS[lead.status]||'nrp';
+  const histCount=(lead.history||[]).length;
+  const newLead=isNew(lead);
+  const aiMsg=lead.aiMessage;
+  const nextRem=getLeadNextReminder(lead.id);
+  const closing=lead.closingScore;
+
+  return`<div class="lead-card">
+    <div class="lead-header">
+      <div>
+        <div class="lead-name">${escHtml(lead.name)}</div>
+        <div class="lead-phone">${escHtml(lead.phone)}</div>
+        ${lead.email?`<div style="font-size:12px;color:var(--text2);margin-top:2px">✉️ ${escHtml(lead.email)}</div>`:''}
+        ${lead.note?`<div class="lead-note">${escHtml(lead.note.slice(0,60))}${lead.note.length>60?'…':''}</div>`:''}
+      </div>
+      <div class="lead-right">
+        ${scoreBadge(lead)}
+        <span class="status-badge ${sc}">${escHtml(lead.status)}</span>
+      </div>
+    </div>
+    ${newLead?`<span class="new-tag">✦ Nouveau</span>`:''}
+    ${nextRem?`<span class="reminder-tag">🔔 ${nextRem.date===new Date().toISOString().split('T')[0]?'Aujourd\'hui':nextRem.date} à ${nextRem.time}</span>`:''}
+    ${tag?`<div class="relance-tag">${tag}</div>`:''}
+
+    ${closing?`<div class="closing-score-bar">
+      <div class="closing-score-header">
+        <span class="closing-score-label">🎯 Probabilité de closing</span>
+        <span class="closing-score-pct" style="color:${closing.pct>=70?'#16a34a':closing.pct>=40?'#f59e0b':'#e53e3e'}">${closing.pct}%</span>
+      </div>
+      <div class="closing-bar-track"><div class="closing-bar-fill" style="width:${closing.pct}%;background:${closing.pct>=70?'#16a34a':closing.pct>=40?'#f59e0b':'#e53e3e'}"></div></div>
+      ${closing.reason?`<div class="closing-score-reason">${escHtml(closing.reason)}</div>`:''}
+    </div>`:''}
+
+    ${lead.ai?.suggestion?`<div class="ai-suggestion"><div class="ai-suggestion-header">✦ Suggestion IA</div><div class="ai-suggestion-text">${escHtml(lead.ai.suggestion)}</div></div>`:''}
+
+    ${(lead.attachments||[]).length>0?`
+    <div class="attachments-section">
+      <div class="attachments-title">📎 Pièces jointes (${lead.attachments.length})</div>
+      <div class="attachments-grid">
+        ${lead.attachments.map((a,i)=>a.type==='pdf'
+          ?`<div class="attachment-thumb pdf" onclick="openLightbox('${lead.id}',${i})"><div class="pdf-icon">📄</div><div class="pdf-name">${escHtml(a.name.slice(0,12))}</div><button class="attachment-del" onclick="event.stopPropagation();deleteAttachment('${lead.id}',${i})">✕</button></div>`
+          :`<div class="attachment-thumb" onclick="openLightbox('${lead.id}',${i})"><img src="${a.data}" alt="${escHtml(a.name)}"><button class="attachment-del" onclick="event.stopPropagation();deleteAttachment('${lead.id}',${i})">✕</button></div>`
+        ).join('')}
+        <div class="attach-add-btn" onclick="openAttachPicker('${lead.id}')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Ajouter
+        </div>
+      </div>
+    </div>`:`
+    <div style="margin-top:8px">
+      <button class="attach-add-btn" style="width:100%;height:40px;flex-direction:row;gap:6px;font-size:12px" onclick="openAttachPicker('${lead.id}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        Ajouter une photo / PDF
+      </button>
+    </div>`}
+
+    ${aiMsg?`<div class="ai-msg-box">
+      <div class="ai-msg-header"><div class="ai-msg-label">✦ Message IA personnalisé</div><button class="ai-regen-btn" onclick="regenMessage('${lead.id}')">↺</button></div>
+      <div class="ai-msg-text">${escHtml(aiMsg)}</div>
+      <div class="ai-msg-actions">
+        <button class="ai-use-btn ai-use-wa" onclick="sendAiMessage('${lead.id}','wa')">Envoyer WA</button>
+        <button class="ai-use-btn ai-use-sms" onclick="sendAiMessage('${lead.id}','sms')">Envoyer SMS</button>
+      </div>
+    </div>`:''}
+
+    <div class="analyse-response-row">
+      <input class="analyse-input" id="resp-${lead.id}" placeholder="Colle la réponse du client..." type="text">
+      <button class="analyse-btn" onclick="analyseResponse('${lead.id}')">✦ Analyser</button>
+    </div>
+    ${lead.responseAnalysis?`<div class="response-analysis">
+      <div class="response-analysis-header">✦ Analyse de la réponse</div>
+      <div class="response-analysis-text">${escHtml(lead.responseAnalysis)}</div>
+    </div>`:''}
+
+    <div class="lead-actions">
+      <a class="btn btn-wa" href="${waLink(lead.phone,'Bonjour !')}" target="_blank" onclick="markContact('${lead.id}','wa','Contact WA direct')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20.52 3.449C18.24 1.245 15.24 0 12.045 0 5.463 0 .104 5.334.101 11.893c0 2.096.549 4.14 1.595 5.945L0 24l6.335-1.652c1.746.943 3.71 1.444 5.71 1.445h.006c6.585 0 11.946-5.336 11.949-11.896.002-3.176-1.24-6.165-3.48-8.448z" fill="white"/></svg> WA
+      </a>
+      <a class="btn btn-sms" href="sms:${escHtml(lead.phone)}" onclick="markContact('${lead.id}','sms','SMS direct')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> SMS
+      </a>
+      <button class="btn btn-secondary" onclick="openRelanceModal('${lead.id}')">Relances</button>
+      <a class="btn btn-secondary" href="tel:${escHtml(lead.phone)}">📞</a>
+      ${lead.email?`<button class="btn btn-email" onclick="openEmailModal('${lead.id}')">✉️</button>`:''}
+      <button class="btn btn-reminder" onclick="openAddReminderModal('${lead.id}')">🔔</button>
+      ${lead.address?`<button class="btn" style="background:#33ccff;color:white;" onclick="window.open('https://waze.com/ul?q=${encodeURIComponent(lead.address)}&navigate=yes','_blank')">
+        <svg width="14" height="14" viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="22" rx="18" ry="16" fill="white"/><ellipse cx="18" cy="20" rx="3" ry="3.5" fill="#33ccff"/><ellipse cx="30" cy="20" rx="3" ry="3.5" fill="#33ccff"/><path d="M18 27 Q24 32 30 27" stroke="#33ccff" stroke-width="2.5" stroke-linecap="round" fill="none"/><ellipse cx="24" cy="22" rx="18" ry="16" stroke="#33ccff" stroke-width="2" fill="none"/><path d="M34 36 Q38 44 30 42" fill="white" stroke="#33ccff" stroke-width="1.5"/></svg>
+        Waze
+      </button>`:''}
+      <button class="btn btn-vcf" onclick="saveContact('${lead.id}')">💾 Contact</button>
+      <button class="btn btn-edit" onclick="openEditModal('${lead.id}')">✏️</button>
+      <button class="btn btn-delete" onclick="deleteLead('${lead.id}')">✕</button>
+    </div>
+    <div class="lead-footer">
+      <div class="status-pills">
+        ${STATUSES.map(s=>`<button class="status-pill ${s.cls}${lead.status===s.val?' active-pill':''}" onclick="changeStatus('${lead.id}','${s.val}')">${s.label}</button>`).join('')}
+      </div>
+      <button class="hist-btn" onclick="openHistoryModal('${lead.id}')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        ${histCount?`${histCount} action${histCount>1?'s':''}`:'Aucune action'}
+      </button>
+    </div>
+  </div>`;
+}
+
+async function regenMessage(id){
+  const lead=leads.find(l=>l.id===id);
+  if(!lead) return;
+  toast('✦ Régénération du message...');
+  lead.aiMessage=await generatePersonalizedMessage(lead);
+  save(); renderDashboard(); renderLeads();
+}
+
+function sendAiMessage(id,channel){
+  const lead=leads.find(l=>l.id===id);
+  if(!lead||!lead.aiMessage) return;
+  const url=channel==='sms'?smsLink(lead.phone,lead.aiMessage):waLink(lead.phone,lead.aiMessage);
+  markContact(id,channel,`Message IA (${channel==='sms'?'SMS':'WA'}):${lead.aiMessage.slice(0,50)}…`);
+  save(); openLink(url);
+  toast(channel==='sms'?'SMS IA ouvert 💬':'WhatsApp IA ouvert 👍');
+  renderDashboard(); renderLeads();
+}
+
+/* ══════════════════════════════════════
+   LEADS LIST
+══════════════════════════════════════ */
+function renderLeads(){
+  const q=(document.getElementById('search-input')?.value||'').toLowerCase();
+  let filtered=[...leads];
+  if(currentFilter==='hot') filtered=filtered.filter(l=>l.ai&&l.ai.score>=8);
+  else if(currentFilter!=='all') filtered=filtered.filter(l=>l.status===currentFilter);
+  if(q) filtered=filtered.filter(l=>l.name.toLowerCase().includes(q)||l.phone.includes(q));
+  filtered.sort((a,b)=>((b.ai?.score||5)-(a.ai?.score||5)));
+  const c=document.getElementById('leads-list');
+  c.innerHTML=!filtered.length
+    ?`<div class="empty"><div class="empty-icon">🔍</div><h3>Aucun lead</h3><p>${leads.length?'Aucun résultat.':'Ajoutez votre premier lead !'}</p></div>`
+    :filtered.map(l=>renderLeadCard(l)).join('');
+}
+
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderLeads();
+}
+
+/* ══════════════════════════════════════
+   STATUS / HISTORY
+══════════════════════════════════════ */
+function changeStatus(id,status){
+  const lead=leads.find(l=>l.id===id);
+  if(!lead) return;
+  lead.status=status; lead.last_contact_at=new Date().toISOString();
+  addToHistory(lead,'status',`Statut → ${status}`);
+  save(); toast(`Statut : ${status}`);
+  renderDashboard(); renderLeads();
+}
+
+function addToHistory(lead,type,msg){
+  if(!lead) return;
+  if(!lead.history) lead.history=[];
+  lead.history.unshift({type,msg,date:new Date().toISOString()});
+  if(lead.history.length>50) lead.history.pop();
+}
+
+function markContact(id,type,msg){
+  const lead=leads.find(l=>l.id===id);
+  if(!lead) return;
+  lead.last_contact_at=new Date().toISOString();
+  addToHistory(lead,type,msg);
+  save();
+}
+
+function openHistoryModal(id){
+  const lead=leads.find(l=>l.id===id);
+  if(!lead) return;
+  const hist=lead.history||[];
+  document.getElementById('history-lead-name').textContent=lead.name;
+  document.getElementById('history-lead-sub').textContent=`${hist.length} action${hist.length!==1?'s':''} enregistrée${hist.length!==1?'s':''}`;
+  document.getElementById('history-content').innerHTML=!hist.length
+    ?`<div class="empty" style="padding:20px 0"><p>Aucune action enregistrée.</p></div>`
+    :hist.map(h=>`<div class="hist-item"><div class="hist-dot ${h.type}"></div><div><div class="hist-msg">${escHtml(h.msg)}</div><div class="hist-time">${fmtDate(h.date)}</div></div></div>`).join('');
+  document.getElementById('history-modal').classList.add('open');
+  lockBodyScroll(true);
+}
+
+/* ══════════════════════════════════════
+   EDIT
+══════════════════════════════════════ */
+function openEditModal(id){
+  const lead=leads.find(l=>l.id===id);
+  if(!lead) return;
+  editLeadId=id;
+  document.getElementById('edit-name').value=lead.name;
+  document.getElementById('edit-phone').value=lead.phone;
+  document.getElementById('edit-email').value=lead.email||'';
+  document.getElementById('edit-address').value=lead.address||'';
+  document.getElementById('edit-note').value=lead.note||'';
+  document.getElementById('edit-modal').classList.add('open');
+  lockBodyScroll(true);
+  setTimeout(()=>renderEditAttachments(id), 50);
+}
+/* ══════════════════════════════════════
+   PIÈCES JOINTES
+══════════════════════════════════════ */
+let attachTargetLeadId = null;
+
+function openAttachPicker(leadId) {
+  attachTargetLeadId = leadId;
+  document.getElementById('attach-picker-modal').classList.add('open');
+  lockBodyScroll(true);
+}
+
+function triggerFileInput(type) {
+  closeModal('attach-picker-modal');
+  setTimeout(() => document.getElementById('file-' + type).click(), 200);
+}
+
+function handleFileInput(event) {
+  const file = event.target.files[0];
+  if (!file || !attachTargetLeadId) return;
+  event.target.value = '';
+
+  const lead = leads.find(l => l.id === attachTargetLeadId);
+  if (!lead) return;
+  if (!lead.attachments) lead.attachments = [];
+
+  // Limite 5 pièces jointes par lead
+  if (lead.attachments.length >= 5) { toast('Maximum 5 pièces jointes par lead'); return; }
+
+  const reader = new FileReader();
+  const isPdf = file.type === 'application/pdf';
+
+  if (isPdf) {
+    reader.onload = (e) => {
+      lead.attachments.push({ type:'pdf', name:file.name, data:e.target.result, size:file.size });
+      save();
+      toast(`📄 ${file.name} ajouté`);
+      renderDashboard(); renderLeads();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // Compression image
+    const img = new Image();
+    reader.onload = (e) => {
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX = 800;
+        let w = img.width, h = img.height;
+        if (w > MAX) { h = h * MAX / w; w = MAX; }
+        if (h > MAX) { w = w * MAX / h; h = MAX; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.72);
+        lead.attachments.push({ type:'image', name:file.name, data:compressed });
+        save();
+        toast(`🖼️ Photo ajoutée`);
+        renderDashboard(); renderLeads();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function deleteAttachment(leadId, index) {
+  const lead = leads.find(l => l.id === leadId);
+  if (!lead) return;
+  lead.attachments.splice(index, 1);
+  save();
+  renderEditAttachments(leadId);
+  renderDashboard(); renderLeads();
+  toast('Pièce jointe supprimée');
+}
+
+function renderEditAttachments(leadId) {
+  const lead = leads.find(l => l.id === leadId);
+  const container = document.getElementById('edit-attachments-preview');
+  if (!container || !lead) return;
+  const atts = lead.attachments || [];
+  if (!atts.length) { container.innerHTML = ''; return; }
+  container.innerHTML = atts.map((a, i) =>
+    a.type === 'pdf'
+      ? `<div class="attachment-thumb pdf" onclick="openLightbox('${lead.id}',${i})" style="position:relative;width:64px;height:64px;border-radius:8px;border:1px solid #fed7d7;background:#fff5f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;flex-shrink:0">
+          <span style="font-size:22px">📄</span>
+          <span style="font-size:9px;color:#e53e3e;font-weight:600;text-align:center;padding:0 4px;overflow:hidden;max-height:24px;line-height:1.2">${escHtml(a.name.slice(0,12))}</span>
+          <button class="attachment-del" onclick="event.stopPropagation();deleteAttachment('${lead.id}',${i})" style="position:absolute;top:2px;right:2px;width:18px;height:18px;background:rgba(0,0,0,.55);border-radius:50%;border:none;color:white;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+        </div>`
+      : `<div class="attachment-thumb" onclick="openLightbox('${lead.id}',${i})" style="position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--border);cursor:pointer;flex-shrink:0">
+          <img src="${a.data}" alt="${escHtml(a.name)}" style="width:100%;height:100%;object-fit:cover">
+          <button class="attachment-del" onclick="event.stopPropagation();deleteAttachment('${lead.id}',${i})" style="position:absolute;top:2px;right:2px;width:18px;height:18px;background:rgba(0,0,0,.55);border-radius:50%;border:none;color:white;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+        </div>`
+  ).join('');
+}
+
+async function handleAttachment(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!editLeadId) { toast('Ouvre une fiche pour ajouter une pièce jointe'); return; }
+  const lead = leads.find(l => l.id === editLeadId);
+  if (!lead) return;
+  if (!lead.attachments) lead.attachments = [];
+
+  const MAX_SIZE = 4 * 1024 * 1024;
+  if (file.size > MAX_SIZE) { toast('Fichier trop grand (max 4MB)'); return; }
+
+  toast('⏳ Traitement en cours...');
+
+  try {
+    if (file.type === 'application/pdf') {
+      const reader = new FileReader();
+      reader.onload = e => {
+        lead.attachments.push({ type:'pdf', name:file.name, data:e.target.result });
+        save();
+        renderEditAttachments(editLeadId);
+        renderDashboard(); renderLeads();
+        toast('📄 PDF ajouté !');
+      };
+      reader.readAsDataURL(file);
+    } else {
+      // Compression image
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX = 900;
+        let w = img.width, h = img.height;
+        if (w > MAX || h > MAX) {
+          if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+          else { w = Math.round(w * MAX / h); h = MAX; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.72);
+        URL.revokeObjectURL(url);
+        lead.attachments.push({ type:'image', name:file.name, data:compressed });
+        save();
+        renderEditAttachments(editLeadId);
+        renderDashboard(); renderLeads();
+        toast('🖼️ Photo ajoutée !');
+      };
+      img.src = url;
+    }
+  } catch(e) { toast('Erreur lors du traitement'); }
+  event.target.value = '';
+}
+
+function openLightbox(leadId, index) {
+  const lead = leads.find(l => l.id === leadId);
+  if (!lead || !lead.attachments?.[index]) return;
+  const att = lead.attachments[index];
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  const pdf = document.getElementById('lightbox-pdf');
+
+  if (att.type === 'pdf') {
+    img.style.display = 'none';
+    pdf.style.display = 'block';
+    document.getElementById('lightbox-pdf-name').textContent = att.name;
+    document.getElementById('lightbox-pdf-dl').href = att.data;
+    document.getElementById('lightbox-pdf-dl').download = att.name;
+  } else {
+    pdf.style.display = 'none';
+    img.style.display = 'block';
+    img.src = att.data;
+  }
+  document.getElementById('lightbox-name').textContent = att.name;
+  lb.classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightbox-img').src = '';
+}
+
+/* ── EMAIL MODAL ── */
+let emailModalLeadId = null;
+
+function openEmailModal(id) {
+  const lead = leads.find(l => l.id === id);
+  if (!lead || !lead.email) return;
+  emailModalLeadId = id;
+  document.getElementById('email-modal-name').textContent = lead.name;
+  document.getElementById('email-modal-address').textContent = lead.email;
+  document.getElementById('email-modal-subject').value = 'Suite à votre demande';
+  updateEmailLink();
+  document.getElementById('email-modal').classList.add('open');
+  lockBodyScroll(true);
+}
+
+function updateEmailLink() {
+  const lead = leads.find(l => l.id === emailModalLeadId);
+  if (!lead) return;
+  const subject = document.getElementById('email-modal-subject').value;
+  const link = document.getElementById('email-modal-open');
+  link.href = `mailto:${lead.email}?subject=${encodeURIComponent(subject)}`;
+}
+
+function trackEmailSent() {
+  const lead = leads.find(l => l.id === emailModalLeadId);
+  if (lead) {
+    markContact(emailModalLeadId, 'status', `Email envoyé à ${lead.email}`);
+    save();
+  }
+  closeModal('email-modal');
+  toast('✉️ Client mail ouvert');
+}
+
+function copyEmail() {
+  const lead = leads.find(l => l.id === emailModalLeadId);
+  if (!lead) return;
+  navigator.clipboard.writeText(lead.email).then(() => {
+    toast(`📋 Email copié : ${lead.email}`);
+  }).catch(() => {
+    const el = document.getElementById('email-modal-address');
+    const range = document.createRange();
+    range.selectNode(el);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    toast('Sélectionne et copie l\'email ci-dessus');
+  });
+}
+
+/* ══════════════════════════════════════
+   ANALYSE RÉPONSE CLIENT
+══════════════════════════════════════ */
+async function analyseResponse(leadId) {
+  const lead = leads.find(l => l.id === leadId);
+  if (!lead) return;
+  const input = document.getElementById('resp-' + leadId);
+  const response = input?.value?.trim();
+  if (!response) { toast('Colle d\'abord la réponse du client'); return; }
+
+  input.disabled = true;
+  const btn = input.nextElementSibling;
+  btn.textContent = '...';
+
+  const prompt = `Tu es expert en vente. Analyse cette réponse d'un prospect et donne un diagnostic commercial.
+Lead : ${lead.name}, Statut actuel : ${lead.status}, Note : "${lead.note||'aucune'}"
+Réponse du client : "${response}"
+
+Réponds UNIQUEMENT avec ce JSON :
+{"sentiment":"positif|neutre|négatif","temperature":"Bouillant|Tiède|Froid|NRP","analysis":"Analyse en 1-2 phrases : ton, signaux d'achat, objections détectées","nextAction":"Action recommandée précise","suggestStatus":"Bouillant|Tiède|Froid|NRP|À rappeler|Signé"}`;
+
+  try {
+    const raw = await callClaude(prompt);
+    const r = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    lead.responseAnalysis = `${r.temperature === 'Bouillant' ? '🔥' : r.temperature === 'Tiède' ? '⚡' : '❄️'} ${r.analysis} → ${r.nextAction}`;
+    if (r.suggestStatus && r.suggestStatus !== lead.status) {
+      lead.responseAnalysis += ` | Statut suggéré : ${r.suggestStatus}`;
+    }
+    addToHistory(lead, 'status', `Réponse analysée : ${r.temperature} — ${r.analysis.slice(0,50)}`);
+    save();
+    input.value = '';
+    input.disabled = false;
+    btn.textContent = '✦ Analyser';
+    toast(`✦ Analyse : lead ${r.temperature}`);
+    renderDashboard(); renderLeads();
+  } catch(e) {
+    input.disabled = false;
+    btn.textContent = '✦ Analyser';
+    toast('Erreur analyse — réessaie');
+  }
+}
+
+/* ══════════════════════════════════════
+   SCORE DE CLOSING
+══════════════════════════════════════ */
+async function computeClosingScore(lead) {
+  const daysSinceCreation = Math.floor((Date.now() - new Date(lead.created_at).getTime()) / 86400000);
+  const nbActions = (lead.history || []).length;
+  const prompt = `Calcule la probabilité de closing de ce lead en %.
+Nom : ${lead.name}
+Statut : ${lead.status}
+Score IA : ${lead.ai?.score || '?'}/10
+Note : "${lead.note || 'aucune'}"
+Jours depuis création : ${daysSinceCreation}
+Nombre d'actions : ${nbActions}
+Historique récent : ${(lead.history||[]).slice(0,3).map(h=>h.msg).join(' / ') || 'aucun'}
+
+Réponds UNIQUEMENT avec ce JSON :
+{"pct":72,"reason":"Raison courte en 1 phrase expliquant ce score"}`;
+
+  try {
+    const raw = await callClaude(prompt);
+    const r = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    lead.closingScore = { pct: Math.min(99, Math.max(1, r.pct)), reason: r.reason };
+    save();
+    renderDashboard(); renderLeads();
+  } catch(e) {}
+}
+
+/* ══════════════════════════════════════
+   COACH IA
+══════════════════════════════════════ */
+let coachData = null;
+
+async function generateCoach() {
+  const el = document.getElementById('coach-preview');
+  document.getElementById('coach-date').textContent = new Date().toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'});
+
+  const total = leads.length;
+  const bouillants = leads.filter(l => l.status === 'Bouillant');
+  const signes = leads.filter(l => l.status === 'Signé');
+  const nrp = leads.filter(l => l.status === 'NRP');
+  const toRelance = leads.filter(needsFollowUp);
+  const avgScore = leads.filter(l=>l.ai?.score).reduce((a,l)=>a+l.ai.score,0) / (leads.filter(l=>l.ai?.score).length||1);
+
+  const prompt = `Tu es un coach commercial expert. Analyse ce portefeuille et donne un bilan actionnable.
+Total leads : ${total} | Bouillants : ${bouillants.length} | Signés : ${signes.length} | NRP : ${nrp.length} | À relancer : ${toRelance.length}
+Score IA moyen : ${avgScore.toFixed(1)}/10
+Leads bouillants : ${bouillants.map(l=>l.name).join(', ')||'aucun'}
+Leads à relancer urgemment : ${toRelance.slice(0,3).map(l=>l.name).join(', ')||'aucun'}
+
+Réponds UNIQUEMENT avec ce JSON :
+{
+  "resume":"Phrase d'accroche motivante sur la situation globale (1 phrase)",
+  "score_pipeline":75,
+  "priorite":"Action #1 la plus urgente à faire maintenant (1 phrase précise)",
+  "alerte":"Point d'attention critique si existant sinon null",
+  "conseil":"Conseil stratégique personnalisé pour améliorer les conversions (2 phrases)",
+  "objectif":"Objectif atteignable pour cette semaine (1 phrase chiffrée)"
+}`;
+
+  try {
+    const raw = await callClaude(prompt);
+    coachData = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    el.innerHTML = `<div class="coach-card-text">${coachData.resume}</div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="coach-card-text">Analyse ton portefeuille et identifie tes leads les plus chauds. 💪</div>`;
+  }
+}
+
+async function openCoachModal() {
+  document.getElementById('coach-modal').classList.add('open');
+  lockBodyScroll(true);
+  document.getElementById('coach-modal-date').textContent = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  const content = document.getElementById('coach-modal-content');
+
+  if (!coachData) {
+    content.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text3)"><div class="spin spin-purple" style="margin:0 auto 12px;display:block"></div><br>Analyse en cours...</div>`;
+    await generateCoach();
+  }
+
+  if (!coachData) return;
+
+  const scoreColor = coachData.score_pipeline >= 70 ? '#16a34a' : coachData.score_pipeline >= 40 ? '#f59e0b' : '#e53e3e';
+
+  content.innerHTML = `
+    <div class="coach-section">
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px;text-align:center">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:8px;font-weight:600">Score pipeline</div>
+        <div style="font-size:36px;font-weight:700;color:${scoreColor}">${coachData.score_pipeline}%</div>
+        <div style="height:8px;background:var(--border);border-radius:4px;margin:10px 0 4px;overflow:hidden"><div style="height:8px;width:${coachData.score_pipeline}%;background:${scoreColor};border-radius:4px;transition:width .6s ease"></div></div>
+        <div style="font-size:12px;color:var(--text3)">${coachData.resume}</div>
+      </div>
+    </div>
+
+    <div class="coach-section">
+      <div class="coach-section-title">⚡ Priorité maintenant</div>
+      <div class="coach-insight info">🎯 ${coachData.priorite}</div>
+    </div>
+
+    ${coachData.alerte ? `<div class="coach-section">
+      <div class="coach-section-title">⚠️ Point d'attention</div>
+      <div class="coach-insight warning">⚠️ ${coachData.alerte}</div>
+    </div>` : ''}
+
+    <div class="coach-section">
+      <div class="coach-section-title">💡 Conseil stratégique</div>
+      <div class="coach-insight">${coachData.conseil}</div>
+    </div>
+
+    <div class="coach-section">
+      <div class="coach-section-title">🏆 Objectif semaine</div>
+      <div class="coach-insight success">✅ ${coachData.objectif}</div>
+    </div>
+
+    <button style="width:100%;padding:13px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--text2);margin-top:4px" onclick="refreshCoach()">↺ Actualiser l'analyse</button>`;
+}
+
+async function refreshCoach() {
+  coachData = null;
+  document.getElementById('coach-modal-content').innerHTML = `<div style="text-align:center;padding:30px;color:var(--text3)"><div class="spin spin-purple" style="margin:0 auto 12px;display:block"></div><br>Analyse en cours...</div>`;
+  await openCoachModal();
+}
+
+function closeCoachModal() {
+  document.getElementById('coach-modal').classList.remove('open');
+  lockBodyScroll(false);
+}
+
+/* ══════════════════════════════════════
+   DÉTECTION AUTOMATIQUE DE DATE DANS LA NOTE
+══════════════════════════════════════ */
+async function detectAndCreateReminder(lead, note) {
+  // Détection auto de l'email dans la note
+  if (!lead.email && note) {
+    const emailMatch = note.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/);
+    if (emailMatch) {
+      lead.email = emailMatch[0];
+      save();
+      toast(`✉️ Email détecté et enregistré : ${lead.email}`);
+      renderLeads();
+    }
+  }
+  if (!note || note.length < 5) return;
+
+  const dateKeywords = ['rappel','rappeler','appeler','recontacter','lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche','janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre','demain','aujourd','semaine','mois','h','heure','matin','midi','soir'];
+  const hasDate = dateKeywords.some(k => note.toLowerCase().includes(k));
+  if (!hasDate) return;
+
+  const today = new Date();
+  const prompt = `Aujourd'hui nous sommes le ${today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.
+Analyse cette note : "${note}"
+Y a-t-il une date et heure de rappel mentionnée ?
+Si oui, extrais-la et retourne ce JSON :
+{"found":true,"date":"2026-04-14","time":"18:00","label":"Rappel extrait de la note"}
+Si non : {"found":false}
+Réponds UNIQUEMENT avec le JSON, sans markdown.`;
+
+  try {
+    const raw = await callClaude(prompt);
+    const result = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    if (!result.found || !result.date || !result.time) return;
+
+    const reminder = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+      leadId: lead.id,
+      date: result.date,
+      time: result.time,
+      note: result.label || 'Rappel depuis la note',
+      done: false,
+      created_at: new Date().toISOString()
+    };
+    reminders.push(reminder);
+    saveRem();
+    addToHistory(lead, 'reminder', `Rappel auto créé : ${result.date} à ${result.time}`);
+
+    const dateLabel = new Date(result.date + 'T' + result.time).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    toast(`🔔 Rappel créé — ${dateLabel} à ${result.time}`, 3500);
+    updateReminderBadge();
+    scheduleReminderCheck();
+  } catch(e) {}
+}
+
+function saveEdit(){
+  const name=document.getElementById('edit-name').value.trim();
+  const phone=document.getElementById('edit-phone').value.trim();
+  const email=document.getElementById('edit-email').value.trim();
+  const address=document.getElementById('edit-address').value.trim();
+  const note=document.getElementById('edit-note').value.trim();
+  if(!name){toast('Entrez un nom');return;}
+  if(!phone){toast('Entrez un téléphone');return;}
+  const lead=leads.find(l=>l.id===editLeadId);
+  if(!lead) return;
+  const oldNote=lead.note||'';
+  const oldAddress=lead.address||'';
+  lead.name=name; lead.phone=phone; lead.email=email; lead.address=address; lead.note=note;
+  // Re-géocoder si l'adresse a changé
+  if(address && address!==oldAddress){ lead.lat=null; lead.lng=null; geocodeAddress(lead,address); }
+  addToHistory(lead,'status','Profil modifié');
+  save(); closeModal('edit-modal');
+  toast(`${name} mis à jour ✓`);
+  renderDashboard(); renderLeads();
+  if(note!==oldNote) detectAndCreateReminder(lead,note);
+}
+
+/* ══════════════════════════════════════
+   RELANCE MODAL
+══════════════════════════════════════ */
+async function openRelanceModal(id){
+  const lead=leads.find(l=>l.id===id);
+  if(!lead) return;
+  modalLead=lead;
+  document.getElementById('modal-lead-name').textContent=lead.name;
+  document.getElementById('modal-lead-phone').textContent=lead.phone;
+  setChannel('wa');
+  renderRelanceBtns();
+  const suggEl=document.getElementById('modal-ai-suggestion');
+  suggEl.innerHTML=lead.ai?.suggestion?`<div class="ai-suggestion"><div class="ai-suggestion-header">✦ Suggestion IA</div><div class="ai-suggestion-text">${escHtml(lead.ai.suggestion)}</div></div>`:'';
+  document.getElementById('relance-modal').classList.add('open');
+  lockBodyScroll(true);
+}
+function renderRelanceBtns(){
+  document.getElementById('relance-btns-container').innerHTML=[1,2,3].map(n=>`
+    <button class="relance-msg-btn" onclick="sendRelance(${n})">
+      <div class="relance-num">${n}</div>
+      <div class="relance-text">${escHtml(customMessages[n])}</div>
+    </button>`).join('');
+}
+function setChannel(ch){
+  currentChannel=ch;
+  document.getElementById('ch-wa').className='channel-btn'+(ch==='wa'?' active-wa':'');
+  document.getElementById('ch-sms').className='channel-btn'+(ch==='sms'?' active-sms':'');
+}
+function sendRelance(n){
+  if(!modalLead) return;
+  const msg=customMessages[n];
+  const url=currentChannel==='sms'?smsLink(modalLead.phone,msg):waLink(modalLead.phone,msg);
+  markContact(modalLead.id,currentChannel,`Relance ${n} (${currentChannel==='sms'?'SMS':'WA'}):${msg.slice(0,45)}…`);
+  save(); openLink(url); closeModal('relance-modal');
+  toast(currentChannel==='sms'?'SMS ouvert 💬':'WhatsApp ouvert 👍');
+  renderDashboard(); renderLeads();
+}
+
+/* ══════════════════════════════════════
+   RELANCER TOUT
+══════════════════════════════════════ */
+function relancerTout(){
+  const queue=leads.filter(needsFollowUp).sort((a,b)=>((b.ai?.score||5)-(a.ai?.score||5)));
+  if(!queue.length) return;
+  let i=0;
+  function next(){
+    if(i>=queue.length){save();toast('Toutes les relances ouvertes !');renderDashboard();return;}
+    const lead=queue[i++];
+    openLink(waLink(lead.phone,customMessages[1]));
+    markContact(lead.id,'wa','Relance 1 auto (WA)');
+    setTimeout(next,700);
+  }
+  next();
+}
+
+/* ══════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════ */
+function loadSettings(){
+  document.getElementById('msg-edit-1').value=customMessages[1];
+  document.getElementById('msg-edit-2').value=customMessages[2];
+  document.getElementById('msg-edit-3').value=customMessages[3];
+  document.getElementById('metier-context').value=metierContext;
+}
+function saveMessages(){
+  const m1=document.getElementById('msg-edit-1').value.trim();
+  const m2=document.getElementById('msg-edit-2').value.trim();
+  const m3=document.getElementById('msg-edit-3').value.trim();
+  if(!m1||!m2||!m3){toast('Tous les messages doivent être remplis');return;}
+  customMessages={1:m1,2:m2,3:m3}; saveMsgs(); toast('Messages enregistrés ✓');
+}
+function resetMessages(){
+  customMessages={...DEFAULT_MESSAGES}; saveMsgs(); loadSettings(); toast('Messages remis par défaut');
+}
+function resetDemoData(){
+  const now=Date.now();
+  const demoIds=['d1','d2','d3','d4','d5'];
+  leads=leads.filter(l=>!demoIds.includes(l.id));
+  const demoLeads=[
+    {id:'d1',name:'Jean-Pierre Moreau',phone:'0612345678',email:'jp.moreau@gmail.com',note:'Veut installer une clim dans son salon de 30m² à Lyon. Maison individuelle. Budget 2500€. A demandé un devis via le site.',status:'NRP',created_at:new Date(now-2*86400000).toISOString(),last_contact_at:null,history:[],ai:{score:9,scoreLabel:'Chaud',scoreReason:'Budget précis, demande de devis, besoin urgent',suggestion:'Appeler immédiatement — lead très chaud'},aiMessage:"Bonjour Jean-Pierre ! Suite à votre demande de devis pour l'installation de votre climatisation, je suis disponible pour vous proposer une visite technique cette semaine 🔧 Quel jour vous convient le mieux ?"},
+    {id:'d2',name:'Isabelle Fontaine',phone:'0698765432',email:'isabelle.fontaine@outlook.fr',note:'Clim en panne depuis 3 jours, marque Daikin, appartement T3 Bordeaux. Cherche dépannage urgent.',status:'Bouillant',created_at:new Date(now-1*86400000).toISOString(),last_contact_at:new Date(now-3600000).toISOString(),history:[{type:'wa',msg:'Prise de contact (WA)',date:new Date(now-3600000).toISOString()}],ai:{score:10,scoreLabel:'Chaud',scoreReason:'Urgence réelle, prête à payer immédiatement',suggestion:'Proposer un RDV dépannage aujourd\'hui'},aiMessage:"Bonjour Isabelle ! Je comprends l'urgence avec cette chaleur 🌡️ Je peux intervenir pour votre Daikin dès aujourd'hui ou demain matin. Je vous confirme un créneau ?"},
+    {id:'d3',name:'Michel Garnier',phone:'0676543210',email:'m.garnier@yahoo.fr',note:'Veut installer clim réversible dans 2 chambres. Maison à Toulouse. Demande plusieurs devis. Pas pressé, projet pour cet été.',status:'Tiède',created_at:new Date(now-7*86400000).toISOString(),last_contact_at:new Date(now-3*86400000).toISOString(),history:[{type:'wa',msg:'Relance 1',date:new Date(now-5*86400000).toISOString()},{type:'sms',msg:'Relance 2',date:new Date(now-3*86400000).toISOString()}],ai:{score:6,scoreLabel:'Tiède',scoreReason:'Projet réel mais compare les devis',suggestion:'Envoyer une offre différenciante avec garantie'},aiMessage:"Bonjour Michel ! Je reviens vers vous pour votre projet de climatisation réversible 😊 Je vous propose un devis détaillé avec garantie 5 ans et entretien offert la première année. On en discute ?"},
+    {id:'d4',name:'Patricia Leblanc',phone:'0654321098',email:'patricia.leblanc@gmail.com',note:'Entretien annuel climatisation Mitsubishi. Cliente depuis 2 ans. Contrat entretien à renouveler.',status:'À rappeler',created_at:new Date(now-10*86400000).toISOString(),last_contact_at:new Date(now-4*86400000).toISOString(),history:[{type:'sms',msg:'Rappel entretien',date:new Date(now-4*86400000).toISOString()}],ai:{score:8,scoreLabel:'Chaud',scoreReason:'Cliente fidèle, renouvellement prévisible',suggestion:'Proposer contrat entretien annuel avec remise fidélité'},aiMessage:"Bonjour Patricia ! C'est la période idéale pour l'entretien de votre Mitsubishi avant l'été 🌿 En tant que cliente fidèle, je vous offre 10% de remise sur le contrat annuel. Quel créneau cette semaine ?"},
+    {id:'d5',name:'Arnaud Petit',phone:'0687654321',email:'arnaud.petit@entreprise.fr',note:'Restaurant 120 couverts à Paris, système de clim central en panne. Cherche intervention rapide + contrat de maintenance.',status:'NRP',created_at:new Date(now-3*86400000).toISOString(),last_contact_at:null,history:[],ai:{score:9,scoreLabel:'Chaud',scoreReason:'Pro, gros chantier potentiel + contrat récurrent',suggestion:'Appeler maintenant — deal à fort potentiel'},aiMessage:"Bonjour Arnaud ! Suite à votre demande d'intervention pour votre restaurant 🍽️ Je peux envoyer un technicien en urgence dès demain matin + vous proposer un contrat de maintenance adapté aux professionnels. Je vous appelle dans l'heure ?"},
+  ];
+  leads=[...demoLeads,...leads];
+  save();
+  toast('✅ Données démo réinitialisées !');
+  goTo('leads');
+}
+
+function saveContext(){
+  metierContext=document.getElementById('metier-context').value.trim();
+  localStorage.setItem('relance_context',metierContext);
+  toast('Contexte enregistré ✓');
+}
+
+/* ══════════════════════════════════════
+   ADD LEAD
+══════════════════════════════════════ */
+function toggleCheck(){const cb=document.getElementById('send-wa');cb.checked=!cb.checked;}
+function resetForm(){
+  ['add-name','add-phone','add-email','add-address','add-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('send-wa').checked=false;
+}
+async function addLead(){
+  const name=document.getElementById('add-name').value.trim();
+  const phone=document.getElementById('add-phone').value.trim();
+  const email=document.getElementById('add-email').value.trim();
+  const address=document.getElementById('add-address').value.trim();
+  const note=document.getElementById('add-note').value.trim();
+  const sendMsg=document.getElementById('send-wa').checked;
+  if(!name){document.getElementById('add-name').focus();toast('Entrez un nom');return;}
+  if(!phone){document.getElementById('add-phone').focus();toast('Entrez un téléphone');return;}
+  const lead={
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    name,phone,email,address,note,
+    status:'NRP',
+    created_at:new Date().toISOString(),
+    last_contact_at:null,
+    history:[],ai:null,aiMessage:null,lat:null,lng:null
+  };
+  leads.unshift(lead); save();
+  toast(`${name} ajouté — analyse IA en cours... ✦`);
+  resetForm(); goTo('leads');
+  // Proposer d'enregistrer dans les contacts
+  setTimeout(() => {
+    if (confirm(`💾 Ajouter ${name} à tes contacts téléphone ?`)) saveContact(lead.id);
+  }, 800);
+  // Géocoder l'adresse en arrière-plan
+  if(address) geocodeAddress(lead, address);
+  const[aiData,aiMsg]=await Promise.all([
+    analyzeLead(lead),
+    generatePersonalizedMessage(lead),
+  ]);
+  lead.ai=aiData; lead.aiMessage=aiMsg; save();
+  toast(`✦ IA : ${name} — Score ${aiData.score}/10 (${aiData.scoreLabel})`);
+  renderDashboard(); renderLeads();
+  // Détection auto de date dans la note
+  if (note) detectAndCreateReminder(lead, note);
+  if(sendMsg){
+    const ch=document.querySelector('input[name="add-channel"]:checked')?.value||'wa';
+    const url=ch==='sms'?smsLink(phone,aiMsg):waLink(phone,aiMsg);
+    lead.last_contact_at=new Date().toISOString();
+    addToHistory(lead,ch,`Premier message IA (${ch==='sms'?'SMS':'WA'})`);
+    save(); setTimeout(()=>openLink(url),300);
+  }
+}
+
+/* ══════════════════════════════════════
+   SAVE TO CONTACTS (vCard)
+══════════════════════════════════════ */
+function saveContact(id) {
+  const lead = leads.find(l => l.id === id);
+  if (!lead) return;
+
+  // Séparer prénom / nom
+  const nameParts = lead.name.trim().split(' ');
+  const firstName = nameParts[0] || '';
+  const lastName = nameParts.slice(1).join(' ') || '';
+
+  // Construire la vCard 3.0
+  let vcard = `BEGIN:VCARD\nVERSION:3.0\n`;
+  vcard += `N:${lastName};${firstName};;;\n`;
+  vcard += `FN:${lead.name}\n`;
+  if (lead.phone)   vcard += `TEL;TYPE=CELL:${lead.phone}\n`;
+  if (lead.email)   vcard += `EMAIL:${lead.email}\n`;
+  if (lead.address) vcard += `ADR;TYPE=HOME:;;${lead.address};;;;\n`;
+  if (lead.note)    vcard += `NOTE:${lead.note.replace(/\n/g,' ')}\n`;
+  vcard += `ORG:Lead Taliggo\n`;
+  vcard += `END:VCARD`;
+
+  // Créer et déclencher le téléchargement
+  const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${lead.name.replace(/\s+/g, '_')}.vcf`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast(`💾 ${lead.name} — Ouvre le fichier pour l'ajouter à tes contacts`);
+}
+
+function deleteLead(id){
+  if(!confirm('Supprimer ce lead ?')) return;
+  leads=leads.filter(l=>l.id!==id);
+  reminders=reminders.filter(r=>r.leadId!==id);
+  save(); saveRem(); toast('Lead supprimé');
+  renderDashboard(); renderLeads();
+}
+
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+if(!leads.length){
+  const now=Date.now();
+  leads=[
+    {id:'d1',name:'Jean-Pierre Moreau',phone:'0612345678',email:'jp.moreau@gmail.com',address:'12 Rue de la République, Lyon',note:'Veut installer une clim dans son salon de 30m² à Lyon. Maison individuelle. Budget 2500€. A demandé un devis via le site.',status:'NRP',created_at:new Date(now-2*86400000).toISOString(),last_contact_at:null,history:[],ai:{score:9,scoreLabel:'Chaud',scoreReason:'Budget précis, demande de devis, besoin urgent',suggestion:'Appeler immédiatement — lead très chaud'},aiMessage:"Bonjour Jean-Pierre ! Suite à votre demande de devis pour l'installation de votre climatisation, je suis disponible pour vous proposer une visite technique cette semaine 🔧 Quel jour vous convient le mieux ?",lat:null,lng:null},
+    {id:'d2',name:'Isabelle Fontaine',phone:'0698765432',email:'isabelle.fontaine@outlook.fr',address:'45 Cours de l\'Intendance, Bordeaux',note:'Clim en panne depuis 3 jours, marque Daikin, appartement T3 Bordeaux. Cherche dépannage urgent.',status:'Bouillant',created_at:new Date(now-1*86400000).toISOString(),last_contact_at:new Date(now-3600000).toISOString(),history:[{type:'wa',msg:'Prise de contact (WA)',date:new Date(now-3600000).toISOString()}],ai:{score:10,scoreLabel:'Chaud',scoreReason:'Urgence réelle, prête à payer immédiatement',suggestion:"Proposer un RDV dépannage aujourd'hui"},aiMessage:"Bonjour Isabelle ! Je comprends l'urgence avec cette chaleur 🌡️ Je peux intervenir pour votre Daikin dès aujourd'hui ou demain matin. Je vous confirme un créneau ?",lat:null,lng:null},
+    {id:'d3',name:'Michel Garnier',phone:'0676543210',email:'m.garnier@yahoo.fr',address:'8 Rue Saint-Rome, Toulouse',note:'Veut installer clim réversible dans 2 chambres. Maison à Toulouse. Demande plusieurs devis. Pas pressé, projet pour cet été.',status:'Tiède',created_at:new Date(now-7*86400000).toISOString(),last_contact_at:new Date(now-3*86400000).toISOString(),history:[{type:'wa',msg:'Relance 1',date:new Date(now-5*86400000).toISOString()},{type:'sms',msg:'Relance 2',date:new Date(now-3*86400000).toISOString()}],ai:{score:6,scoreLabel:'Tiède',scoreReason:'Projet réel mais compare les devis',suggestion:'Envoyer une offre différenciante avec garantie'},aiMessage:"Bonjour Michel ! Je reviens vers vous pour votre projet de climatisation réversible 😊 Je vous propose un devis détaillé avec garantie 5 ans et entretien offert la première année. On en discute ?",lat:null,lng:null},
+    {id:'d4',name:'Patricia Leblanc',phone:'0654321098',email:'patricia.leblanc@gmail.com',address:'23 Avenue des Minimes, Toulouse',note:'Entretien annuel climatisation Mitsubishi. Cliente depuis 2 ans. Contrat entretien à renouveler.',status:'À rappeler',created_at:new Date(now-10*86400000).toISOString(),last_contact_at:new Date(now-4*86400000).toISOString(),history:[{type:'sms',msg:'Rappel entretien',date:new Date(now-4*86400000).toISOString()}],ai:{score:8,scoreLabel:'Chaud',scoreReason:'Cliente fidèle, renouvellement prévisible',suggestion:'Proposer contrat entretien annuel avec remise fidélité'},aiMessage:"Bonjour Patricia ! C'est la période idéale pour l'entretien de votre Mitsubishi avant l'été 🌿 En tant que cliente fidèle, je vous offre 10% de remise sur le contrat annuel. Quel créneau cette semaine ?",lat:null,lng:null},
+    {id:'d5',name:'Arnaud Petit',phone:'0687654321',email:'arnaud.petit@entreprise.fr',address:'15 Rue du Faubourg Saint-Antoine, Paris',note:'Restaurant 120 couverts à Paris, système de clim central en panne. Cherche intervention rapide + contrat de maintenance.',status:'NRP',created_at:new Date(now-3*86400000).toISOString(),last_contact_at:null,history:[],ai:{score:9,scoreLabel:'Chaud',scoreReason:'Pro, gros chantier potentiel + contrat récurrent',suggestion:'Appeler maintenant — deal à fort potentiel'},aiMessage:"Bonjour Arnaud ! Suite à votre demande d'intervention pour votre restaurant 🍽️ Je peux envoyer un technicien en urgence dès demain matin + vous proposer un contrat de maintenance adapté aux professionnels. Je vous appelle dans l'heure ?",lat:null,lng:null},
+  ];
+  save();
+  const demoTime=new Date(Date.now()+2*60000);
+  const todayStr=demoTime.toISOString().split('T')[0];
+  reminders=[{
+    id:'demo-rem-1',
+    leadId:'d1',
+    date:todayStr,
+    time:`${String(demoTime.getHours()).padStart(2,'0')}:${String(demoTime.getMinutes()).padStart(2,'0')}`,
+    note:'Appeler pour confirmer la visite technique — lead chaud !',
+    done:false,
+    created_at:new Date().toISOString()
+  }];
+  saveRem();
+}
+
+initCal();
+renderDashboard();
+generateBriefing();
+generateCoach();
+requestNotifPermission();
+scheduleReminderCheck();
+// Calcul closing score pour les leads sans score
+setTimeout(() => {
+  leads.filter(l => l.ai && !l.closingScore).slice(0, 3).forEach(l => computeClosingScore(l));
+}, 3000);
+
+/* ══════════════════════════════════════
+   DICTÉE NOTE CLIENT
+══════════════════════════════════════ */
+let dictationRecog = null;
+let isDictating = false;
+
+function toggleDictation() {
+  isDictating ? stopDictation() : startDictation();
+}
+
+function startDictation() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('Reconnaissance vocale non disponible sur ce navigateur'); return; }
+
+  dictationRecog = new SR();
+  dictationRecog.lang = 'fr-FR';
+  // iOS Safari ne supporte pas continuous=true — on relance manuellement
+  dictationRecog.continuous = !isIOS;
+  dictationRecog.interimResults = true;
+
+  dictationRecog.onstart = () => {
+    isDictating = true;
+    const btn = document.getElementById('dictate-btn');
+    btn.style.background = '#fff5f5';
+    btn.style.borderColor = '#e53e3e';
+    btn.style.color = '#e53e3e';
+    document.getElementById('dictate-label').textContent = 'Arrêter';
+    document.getElementById('dictate-status').style.display = 'flex';
+  };
+
+  let finalText = document.getElementById('edit-note').value;
+
+  dictationRecog.onresult = (event) => {
+    let interim = '';
+    let final = finalText;
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        final += (final && !final.endsWith(' ') ? ' ' : '') + event.results[i][0].transcript;
+        finalText = final;
+      } else {
+        interim += event.results[i][0].transcript;
+      }
+    }
+    document.getElementById('edit-note').value = final + (interim ? ' ' + interim : '');
+  };
+
+  dictationRecog.onerror = (e) => {
+    if (e.error === 'not-allowed') toast('Microphone non autorisé — active-le dans les réglages');
+    else if (e.error !== 'no-speech') toast('Erreur micro — réessaie');
+    stopDictation();
+  };
+
+  dictationRecog.onend = () => {
+    if (isDictating) {
+      try { dictationRecog.start(); } catch(e) { stopDictation(); }
+    }
+  };
+
+  try { dictationRecog.start(); } catch(e) { toast('Impossible de démarrer le micro'); }
+}
+
+function stopDictation() {
+  isDictating = false;
+  if (dictationRecog) { try { dictationRecog.stop(); } catch(e) {} }
+  const btn = document.getElementById('dictate-btn');
+  if (!btn) return;
+  btn.style.background = '';
+  btn.style.borderColor = '';
+  btn.style.color = '';
+  document.getElementById('dictate-label').textContent = 'Dicter';
+  document.getElementById('dictate-status').style.display = 'none';
+  if ('vibrate' in navigator) navigator.vibrate([40, 20, 40]);
+}
+
+/* ══════════════════════════════════════
+   ASSISTANT VOCAL
+══════════════════════════════════════ */
+let recognition = null;
+let isListening = false;
+let voiceAction = null;
+let synth = window.speechSynthesis;
+
+function initSpeechRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) return null;
+  const r = new SpeechRecognition();
+  r.lang = 'fr-FR';
+  r.continuous = false;
+  r.interimResults = true;
+  r.maxAlternatives = 1;
+
+  r.onstart = () => {
+    setVoiceState('listening');
+    document.getElementById('voice-wave').style.display = 'flex';
+  };
+
+  r.onresult = (event) => {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    const el = document.getElementById('voice-transcript');
+    el.textContent = transcript;
+    el.classList.remove('empty');
+    if (event.results[event.results.length - 1].isFinal) {
+      document.getElementById('voice-wave').style.display = 'none';
+      processVoiceCommand(transcript);
+    }
+  };
+
+  r.onerror = (e) => {
+    document.getElementById('voice-wave').style.display = 'none';
+    if (e.error === 'no-speech') {
+      setVoiceState('idle');
+      document.getElementById('voice-transcript').textContent = 'Rien entendu — réessaie !';
+      document.getElementById('voice-transcript').classList.add('empty');
+    } else if (e.error === 'not-allowed') {
+      closeVoice();
+      toast('Microphone non autorisé — active-le dans les réglages');
+    }
+  };
+
+  r.onend = () => {
+    isListening = false;
+    document.getElementById('voice-icon-mic').style.display = 'block';
+    document.getElementById('voice-icon-stop').style.display = 'none';
+    document.getElementById('voice-btn').classList.remove('listening');
+  };
+
+  return r;
+}
+
+function toggleVoice() {
+  if (document.getElementById('voice-overlay').classList.contains('open')) {
+    if (isListening) stopListening();
+    else startListening();
+    return;
+  }
+  openVoice();
+}
+
+function openVoice() {
+  document.getElementById('voice-overlay').classList.add('open');
+  voiceAction = null;
+  document.getElementById('voice-result').classList.remove('show');
+  document.getElementById('voice-confirm-btn').classList.remove('show');
+  document.getElementById('voice-transcript').textContent = 'Dis une commande... ex: "Appelle Marie" ou "Envoie un WhatsApp à Thomas"';
+  document.getElementById('voice-transcript').classList.add('empty');
+  document.getElementById('voice-hints').style.display = 'flex';
+  setVoiceState('idle');
+  setTimeout(startListening, 300);
+}
+
+function closeVoice() {
+  stopListening();
+  document.getElementById('voice-overlay').classList.remove('open');
+  document.getElementById('voice-btn').classList.remove('listening', 'thinking');
+  document.getElementById('voice-icon-mic').style.display = 'block';
+  document.getElementById('voice-icon-stop').style.display = 'none';
+  voiceAction = null;
+}
+
+function startListening() {
+  if (!recognition) recognition = initSpeechRecognition();
+  if (!recognition) { toast('Reconnaissance vocale non disponible sur ce navigateur'); return; }
+  try {
+    recognition.start();
+    isListening = true;
+    document.getElementById('voice-btn').classList.add('listening');
+    document.getElementById('voice-icon-mic').style.display = 'none';
+    document.getElementById('voice-icon-stop').style.display = 'block';
+    setVoiceState('listening');
+  } catch(e) {}
+}
+
+function stopListening() {
+  if (recognition && isListening) {
+    try { recognition.stop(); } catch(e) {}
+    isListening = false;
+  }
+  document.getElementById('voice-btn').classList.remove('listening');
+  document.getElementById('voice-icon-mic').style.display = 'block';
+  document.getElementById('voice-icon-stop').style.display = 'none';
+}
+
+function setVoiceState(state) {
+  const dot = document.getElementById('voice-status-dot');
+  const title = document.getElementById('voice-status-title');
+  dot.className = 'voice-status-dot';
+  if (state === 'listening') {
+    dot.style.background = '#e53e3e';
+    title.textContent = '🎙️ J\'écoute...';
+    document.getElementById('voice-btn').classList.add('listening');
+    document.getElementById('voice-btn').classList.remove('thinking');
+  } else if (state === 'thinking') {
+    dot.className = 'voice-status-dot thinking';
+    title.textContent = '✦ Analyse en cours...';
+    document.getElementById('voice-btn').classList.remove('listening');
+    document.getElementById('voice-btn').classList.add('thinking');
+  } else {
+    dot.style.background = '#1D9E75';
+    title.textContent = '🎙️ Prêt — parle !';
+    document.getElementById('voice-btn').classList.remove('listening', 'thinking');
+  }
+}
+
+function runHint(text) {
+  const el = document.getElementById('voice-transcript');
+  el.textContent = text;
+  el.classList.remove('empty');
+  document.getElementById('voice-hints').style.display = 'none';
+  processVoiceCommand(text);
+}
+
+async function processVoiceCommand(transcript) {
+  setVoiceState('thinking');
+  stopListening();
+
+  const leadsList = leads.slice(0, 20).map(l =>
+    `${l.name} (tél: ${l.phone}, statut: ${l.status}, score: ${l.ai?.score||'?'}/10)`
+  ).join('\n');
+
+  const prompt = `Tu es l'assistant vocal de Taliggo, un CRM pour commerciaux.
+L'utilisateur vient de dire : "${transcript}"
+
+Voici ses leads disponibles :
+${leadsList}
+
+Identifie l'intention et retourne UNIQUEMENT ce JSON :
+{
+  "action": "call|whatsapp|sms|status|add_lead|navigate|info|reminder|unknown",
+  "leadName": "nom exact du lead si mentionné ou null",
+  "leadId": "id du lead correspondant ou null",
+  "phone": "numéro de téléphone ou null",
+  "message": "message à envoyer ou null",
+  "newStatus": "nouveau statut ou null",
+  "page": "dashboard|leads|add|calendar|settings ou null",
+  "response": "Réponse courte et claire à lire à voix haute à l'utilisateur (max 20 mots)",
+  "details": "Description de l'action qui va être exécutée"
+}
+
+Actions possibles :
+- call : appeler un lead
+- whatsapp : envoyer WhatsApp
+- sms : envoyer SMS
+- status : changer le statut d'un lead
+- navigate : aller sur une page de l'app
+- info : donner une information sur les leads (chauds, à relancer, etc.)
+- reminder : créer un rappel
+- add_lead : ajouter un lead
+- unknown : commande non comprise`;
+
+  try {
+    const raw = await callClaude(prompt);
+    const cmd = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    voiceAction = cmd;
+
+    // Trouver le lead si pas d'id
+    if (cmd.leadName && !cmd.leadId) {
+      const found = leads.find(l =>
+        l.name.toLowerCase().includes(cmd.leadName.toLowerCase()) ||
+        cmd.leadName.toLowerCase().includes(l.name.split(' ')[0].toLowerCase())
+      );
+      if (found) { cmd.leadId = found.id; cmd.phone = found.phone; }
+    }
+
+    const resultEl = document.getElementById('voice-result');
+    const resultText = document.getElementById('voice-result-text');
+    resultEl.classList.add('show');
+    resultText.textContent = cmd.details || cmd.response;
+    document.getElementById('voice-hints').style.display = 'none';
+    setVoiceState('idle');
+
+    // Réponse vocale
+    speak(cmd.response);
+
+    // Actions qui ne nécessitent pas de confirmation
+    if (cmd.action === 'info' || cmd.action === 'navigate' || cmd.action === 'unknown') {
+      if (cmd.action === 'navigate' && cmd.page) {
+        setTimeout(() => { goTo(cmd.page); closeVoice(); }, 1500);
+      }
+      if (cmd.action === 'info') {
+        showVoiceInfo(cmd);
+      }
+      if (cmd.action === 'unknown') {
+        resultEl.style.background = '#fff3cd';
+        resultEl.style.borderColor = '#ffc107';
+        resultText.style.color = '#856404';
+        setTimeout(startListening, 2000);
+      }
+    } else {
+      // Actions qui nécessitent confirmation
+      document.getElementById('voice-confirm-btn').classList.add('show');
+      document.getElementById('voice-confirm-btn').textContent =
+        cmd.action === 'call' ? '📞 Appeler maintenant' :
+        cmd.action === 'whatsapp' ? '💬 Ouvrir WhatsApp' :
+        cmd.action === 'sms' ? '✉️ Ouvrir SMS' :
+        cmd.action === 'status' ? '✓ Changer le statut' :
+        cmd.action === 'reminder' ? '🔔 Créer le rappel' :
+        '✓ Exécuter';
+    }
+  } catch(e) {
+    setVoiceState('idle');
+    document.getElementById('voice-result').classList.add('show');
+    document.getElementById('voice-result-text').textContent = 'Je n\'ai pas compris — réessaie !';
+    speak('Je n\'ai pas compris, peux-tu répéter ?');
+    setTimeout(startListening, 2000);
+  }
+}
+
+function showVoiceInfo(cmd) {
+  const toRelance = leads.filter(needsFollowUp);
+  const chauds = leads.filter(l => l.ai && l.ai.score >= 8).sort((a,b) => b.ai.score - a.ai.score);
+  const resultText = document.getElementById('voice-result-text');
+
+  if (chauds.length && cmd.response.toLowerCase().includes('chaud')) {
+    resultText.innerHTML = chauds.slice(0,3).map(l =>
+      `🔥 <strong>${l.name}</strong> — ${l.phone} (${l.ai.score}/10)`
+    ).join('<br>');
+  } else if (toRelance.length) {
+    resultText.innerHTML = `${toRelance.length} lead${toRelance.length>1?'s':''} à relancer :<br>` +
+      toRelance.slice(0,3).map(l => `→ <strong>${l.name}</strong>`).join('<br>');
+  }
+}
+
+function executeVoiceAction() {
+  if (!voiceAction) return;
+  const cmd = voiceAction;
+  const lead = cmd.leadId ? leads.find(l => l.id === cmd.leadId) : null;
+  const phone = cmd.phone || lead?.phone;
+
+  switch(cmd.action) {
+    case 'call':
+      if (phone) {
+        markContact(cmd.leadId, 'status', 'Appelé via assistant vocal');
+        save();
+        openLink(`tel:${phone}`);
+        toast(`📞 Appel vers ${lead?.name || phone}`);
+      } else {
+        toast('Lead non trouvé — vérifie le nom');
+      }
+      break;
+
+    case 'whatsapp':
+      if (phone) {
+        const msg = cmd.message || (lead?.aiMessage) || customMessages[1];
+        markContact(cmd.leadId, 'wa', 'WhatsApp via assistant vocal');
+        save();
+        openLink(waLink(phone, msg));
+        toast(`💬 WhatsApp ouvert pour ${lead?.name || phone}`);
+      } else {
+        toast('Lead non trouvé — vérifie le nom');
+      }
+      break;
+
+    case 'sms':
+      if (phone) {
+        const msg = cmd.message || customMessages[1];
+        markContact(cmd.leadId, 'sms', 'SMS via assistant vocal');
+        save();
+        openLink(smsLink(phone, msg));
+        toast(`✉️ SMS ouvert pour ${lead?.name || phone}`);
+      } else {
+        toast('Lead non trouvé — vérifie le nom');
+      }
+      break;
+
+    case 'status':
+      if (lead && cmd.newStatus) {
+        changeStatus(cmd.leadId, cmd.newStatus);
+        toast(`✓ ${lead.name} → ${cmd.newStatus}`);
+      }
+      break;
+
+    case 'reminder':
+      if (lead) {
+        openAddReminderModal(lead.id);
+        toast(`🔔 Rappel pour ${lead.name}`);
+      }
+      break;
+
+    case 'add_lead':
+      goTo('add');
+      toast('Formulaire d\'ajout ouvert');
+      break;
+  }
+
+  speak(cmd.response);
+  closeVoice();
+  renderDashboard();
+  renderLeads();
+}
+
+function speak(text) {
+  if (!synth || !text) return;
+  synth.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'fr-FR';
+  utt.rate = 1.05;
+  utt.pitch = 1;
+  utt.volume = 0.9;
+  // Choisir une voix française si disponible
+  const voices = synth.getVoices();
+  const frVoice = voices.find(v => v.lang.startsWith('fr'));
+  if (frVoice) utt.voice = frVoice;
+  synth.speak(utt);
+}
+
+// Charger les voix dès que disponibles
+if (synth) {
+  synth.onvoiceschanged = () => { synth.getVoices(); };
+}
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      console.log('[PWA] Service Worker enregistré:', reg.scope);
+
+      // Écoute les messages du SW (snooze, show reminder)
+      navigator.serviceWorker.addEventListener('message', event => {
+        const msg = event.data;
+        if (!msg) return;
+        if (msg.type === 'SNOOZE_REMINDER') {
+          const rem = reminders.find(r => r.id === msg.reminderId);
+          if (rem) { snooze(msg.minutes || 10); }
+        }
+        if (msg.type === 'SHOW_REMINDER') {
+          const rem = reminders.find(r => r.id === msg.reminderId);
+          if (rem) showNotification(rem);
+        }
+        if (msg.type === 'CHECK_REMINDERS') {
+          checkDueReminders();
+        }
+      });
+    } catch(e) {
+      console.log('[PWA] SW non disponible (mode fichier local):', e.message);
+    }
+  });
+}
+
+// Gestion de l'installation PWA
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Afficher la bannière d'installation après 3 secondes (Android/Chrome)
+  setTimeout(() => {
+    const banner = document.getElementById('pwa-banner');
+    if (banner && !localStorage.getItem('pwa-dismissed')) {
+      banner.style.display = 'flex';
+    }
+  }, 3000);
+});
+
+// Sur iOS : beforeinstallprompt ne se déclenche pas — on guide manuellement
+if (isIOS && isSafari && !window.navigator.standalone && !localStorage.getItem('pwa-dismissed')) {
+  setTimeout(() => {
+    const banner = document.getElementById('pwa-banner');
+    if (!banner) return;
+    banner.style.display = 'flex';
+    const subEl = banner.querySelector('.pwa-banner-sub');
+    if (subEl) subEl.textContent = 'Partager 📤 → Sur l\'écran d\'accueil';
+    const installBtn = document.getElementById('pwa-install-btn');
+    if (installBtn) {
+      installBtn.textContent = 'Comment ?';
+      installBtn.onclick = () => {
+        toast('Dans Safari : appuie sur 📤 Partager en bas → "Sur l\'écran d\'accueil" → Ajouter', 5000);
+      };
+    }
+  }, 4000);
+}
+
+document.getElementById('pwa-install-btn')?.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    toast('🎉 Taliggo installé ! Retrouve-le sur ton écran d\'accueil');
+    document.getElementById('pwa-banner').style.display = 'none';
+  }
+  deferredPrompt = null;
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('pwa-banner').style.display = 'none';
+  toast('✅ Taliggo installé sur ton téléphone !');
+});
+
+function dismissPWA() {
+  document.getElementById('pwa-banner').style.display = 'none';
+  localStorage.setItem('pwa-dismissed', '1');
+}
+
+// Vérifier si déjà installé en standalone
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+  console.log('[PWA] App lancée en mode standalone');
+  localStorage.removeItem('pwa-dismissed');
+}
+
+/* ══════════════════════════════════════
+   NOTIFICATIONS PUSH + VIBRATION
+══════════════════════════════════════ */
+
+async function askNotifPermission() {
+  if (!('Notification' in window)) {
+    // Sur iOS Safari (non-PWA), les notifications ne sont pas disponibles
+    if (isIOS && !window.navigator.standalone) {
+      toast('📲 Sur iPhone, installe l\'app (Partager → Sur l\'écran d\'accueil) pour les notifications');
+    } else {
+      toast('Notifications non supportées sur ce navigateur');
+    }
+    return;
+  }
+  // Sur iOS, les notifications push nécessitent l'app installée en PWA
+  if (isIOS && !window.navigator.standalone) {
+    toast('📲 Installe l\'app sur ton écran d\'accueil pour activer les notifications (Partager → Sur l\'écran d\'accueil)');
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  if (permission === 'granted') {
+    toast('🔔 Notifications activées ! Tu recevras tes rappels.');
+    document.getElementById('notif-perm-banner').style.display = 'none';
+    await sendTestNotification();
+    await subscribePush();
+  } else if (permission === 'denied') {
+    toast('Notifications refusées — active-les dans les réglages du navigateur');
+  }
+}
+
+async function sendTestNotification() {
+  if (Notification.permission !== 'granted') return;
+  // Vibration de confirmation
+  if ('vibrate' in navigator) navigator.vibrate([100, 50, 100]);
+  await new Notification('✅ Taliggo — Notifications activées !', {
+    body: 'Tu recevras désormais tes rappels avec vibration 🎉',
+    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="%23075E54"/><path d="M144 57.6C130.6 44 112.6 36 93.4 36 53.8 36 21.6 68 21.6 107.4c0 12.6 3.4 24.8 9.6 35.6L20 172l30-9.8c10.4 5.6 22.2 8.6 34.2 8.6h.04c39.6 0 71.8-32 71.8-71.4.02-19-7.8-37-22-50.8z" fill="%2325D366"/></svg>',
+    tag: 'relance-test'
+  });
+}
+
+async function subscribePush() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    // Pour les vraies push notifications, il faudrait une clé VAPID serveur
+    // En attendant Supabase, les notifications fonctionnent via le timer en-app
+    console.log('[PWA] SW prêt pour les push notifications');
+  } catch(e) {}
+}
+
+// Notification système améliorée avec vibration
+const _originalShowNotification = showNotification;
+window.showNotification = function(reminder) {
+  // Vibration du téléphone : pattern SOS
+  if ('vibrate' in navigator) {
+    navigator.vibrate([300, 100, 300, 100, 600]);
+  }
+
+  // Notification système si permission accordée
+  if (Notification.permission === 'granted') {
+    const lead = leads.find(l => l.id === reminder.leadId);
+    if (lead) {
+      const phone = lead.phone.replace(/\s/g,'').replace(/^0/,'33');
+      const waMsg = encodeURIComponent(customMessages[1]);
+      const notifOptions = {
+        body: reminder.note || `📞 Rappel : contacter ${lead.name} (${lead.phone})`,
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="%23075E54"/><path d="M144 57.6C130.6 44 112.6 36 93.4 36 53.8 36 21.6 68 21.6 107.4c0 12.6 3.4 24.8 9.6 35.6L20 172l30-9.8c10.4 5.6 22.2 8.6 34.2 8.6h.04c39.6 0 71.8-32 71.8-71.4.02-19-7.8-37-22-50.8z" fill="%2325D366"/></svg>',
+        badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="%23075E54"/><text y="72" x="48" font-size="60" text-anchor="middle">🔔</text></svg>',
+        vibrate: [300, 100, 300, 100, 600],
+        requireInteraction: true,
+        tag: 'relance-' + reminder.id,
+        renotify: true,
+        data: {
+          leadId: lead.id,
+          reminderId: reminder.id,
+          phone: lead.phone,
+          waUrl: `https://wa.me/${phone}?text=${waMsg}`
+        },
+        actions: [
+          { action: 'call',      title: '📞 Appeler' },
+          { action: 'whatsapp',  title: '💬 WhatsApp' },
+          { action: 'snooze',    title: '⏰ +10 min' }
+        ]
+      };
+
+      // Via Service Worker pour avoir les actions (boutons sur la notif)
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(reg => {
+          reg.showNotification(`🔔 Rappel — ${lead.name}`, notifOptions);
+        });
+      } else {
+        // Fallback : notification simple
+        new Notification(`🔔 Rappel — ${lead.name}`, {
+          body: notifOptions.body,
+          icon: notifOptions.icon,
+          tag: notifOptions.tag
+        });
+      }
+    }
+  }
+
+  // Afficher aussi l'overlay in-app
+  _originalShowNotification(reminder);
+};
+
+// Bannière permission si pas encore accordée
+setTimeout(() => {
+  const banner = document.getElementById('notif-perm-banner');
+  if (isIOS && !window.navigator.standalone) {
+    // Sur iOS non-PWA : afficher un message d'installation
+    banner.style.display = 'flex';
+    const btn = banner.querySelector('.notif-perm-btn');
+    if (btn) {
+      btn.textContent = '📲 Installer l\'app';
+      btn.onclick = () => toast('Dans Safari : appuie sur Partager (📤) → "Sur l\'écran d\'accueil"', 4000);
+    }
+    const title = banner.querySelector('.notif-perm-title');
+    if (title) title.textContent = 'Installe l\'app pour les rappels';
+  } else if ('Notification' in window && Notification.permission === 'default') {
+    banner.style.display = 'flex';
+  }
+}, 2000);
+
+// Gérer les paramètres URL (ex: snooze depuis notif SW quand app était fermée)
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('snooze')) {
+  const remId = urlParams.get('snooze');
+  const mins = parseInt(urlParams.get('minutes') || '10');
+  const rem = reminders.find(r => r.id === remId);
+  if (rem) {
+    activeNotifReminder = rem;
+    snooze(mins);
+  }
+}
+
+// Visibilité de la page : vérifier rappels au retour sur l'app
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    checkDueReminders();
+    updateReminderBadge();
+  }
+});
+/* ══════════════════════════════════════
+   CARTE & GOOGLE MAPS
+══════════════════════════════════════ */
+let userPos = null;
+let watchId = null;
+let mapFilter = 'all';
+let proxAlertShown = {};
+const PROX_RADIUS_KM = 15;
+const STATUS_MAP_COLOR = {
+  'NRP':'#f59e0b','Froid':'#38bdf8','Tiède':'#fbbf24',
+  'Bouillant':'#ef4444','À rappeler':'#ea580c','Signé':'#16a34a'
+};
+
+// Ouvre Google Maps directement dans l'app
+function showLeadOnMap(lead) {
+  if (!lead.address) return;
+  openLink(mapsUrl(lead.address));
+}
+
+// URL Maps universel : ouvre l'app Maps sur iOS/Android ou Maps dans le browser
+function mapsUrl(address, mode) {
+  const q = encodeURIComponent(address);
+  if (mode === 'nav') {
+    if (isIOS) return `maps://maps.apple.com/?daddr=${q}&dirflg=d`;
+    // geo: protocol opens Google Maps navigation directly on Android
+    return `geo:0,0?q=${q}`;
+  }
+  if (isIOS) return `maps://maps.apple.com/?q=${q}`;
+  return `https://maps.google.com/maps?q=${q}`;
+}
+
+function openNav(address) {
+  window.open(mapsUrl(address, 'nav'), '_blank');
+}
+function openMapSearch(address) {
+  window.open(mapsUrl(address), '_blank');
+}
+function callPhone(phone) {
+  window.open(`tel:${phone}`, '_self');
+}
+
+function initMap() {
+  // Corriger les adresses des leads démo si elles manquent
+  const demoAddresses = {
+    'd1': '12 Rue de la République, Lyon',
+    'd2': "45 Cours de l'Intendance, Bordeaux",
+    'd3': '8 Rue Saint-Rome, Toulouse',
+    'd4': '23 Avenue des Minimes, Toulouse',
+    'd5': '15 Rue du Faubourg Saint-Antoine, Paris',
+  };
+  let updated = false;
+  leads.forEach(lead => {
+    if (demoAddresses[lead.id] && !lead.address) {
+      lead.address = demoAddresses[lead.id];
+      lead.lat = null; lead.lng = null;
+      updated = true;
+    }
+  });
+  if (updated) { save(); toast('📍 Adresses démo ajoutées !'); }
+  renderMapPage();
+}
+
+function filterMap(f, btn) {
+  mapFilter = f;
+  document.querySelectorAll('.map-ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMapPage();
+}
+
+function renderMapPage() {
+  const container = document.getElementById('map-leads-list');
+  if (!container) return;
+
+  let filtered = leads.filter(l => l.status !== 'Signé' || mapFilter === 'all');
+  if (mapFilter === 'hot') filtered = leads.filter(l => l.ai && l.ai.score >= 8);
+  if (mapFilter === 'proche') {
+    if (!userPos) { toast('Active "Ma position" d\'abord 🎯'); return; }
+    filtered = leads.filter(l => l.lat && l.lng && distKm(userPos.lat, userPos.lng, l.lat, l.lng) <= PROX_RADIUS_KM);
+  }
+
+  // Trier : leads avec adresse en premier, puis par score
+  filtered.sort((a, b) => {
+    if (a.address && !b.address) return -1;
+    if (!a.address && b.address) return 1;
+    if (userPos && a.lat && b.lat) return distKm(userPos.lat, userPos.lng, a.lat, a.lng) - distKm(userPos.lat, userPos.lng, b.lat, b.lng);
+    return (b.ai?.score || 0) - (a.ai?.score || 0);
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="map-empty"><div style="font-size:32px;margin-bottom:10px">📍</div><p>Aucun client trouvé</p></div>`;
+    return;
+  }
+
+  // Badge count
+  const withAddr = filtered.filter(l => l.address).length;
+  const noAddr = filtered.length - withAddr;
+
+  container.innerHTML = filtered.map(lead => {
+    const color = STATUS_MAP_COLOR[lead.status] || '#8aaba6';
+    const score = lead.ai ? `<span class="score-badge score-${lead.ai.score>=8?'hot':lead.ai.score>=5?'warm':'cold'}">${lead.ai.score >= 8 ? '🔥' : lead.ai.score >= 5 ? '🌡️' : '❄️'} ${lead.ai.score}/10</span>` : '';
+    const distBadge = (userPos && lead.lat && lead.lng)
+      ? `<div class="map-lead-dist">📍 ~${Math.round(distKm(userPos.lat,userPos.lng,lead.lat,lead.lng)*2)} min · ${distKm(userPos.lat,userPos.lng,lead.lat,lead.lng).toFixed(1)} km</div>`
+      : '';
+
+    if (!lead.address) {
+      return `<div class="map-no-address">
+        <b>${escHtml(lead.name)}</b> — pas d'adresse
+        <button onclick="openEditModal('${lead.id}');closeModal('x')" style="margin-left:8px;background:var(--green-dark);color:white;border:none;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer">+ Ajouter</button>
+      </div>`;
+    }
+
+    return `<div class="map-lead-card" data-id="${lead.id}" onclick="showLeadOnMap(leads.find(l=>l.id==='${lead.id}'))">
+      <div class="map-lead-header">
+        <div>
+          <div class="map-lead-name">${escHtml(lead.name)}</div>
+          <div style="display:flex;align-items:center;gap:5px;margin-top:2px">
+            <span class="status-badge ${STATUS_COLORS[lead.status]||''}">${escHtml(lead.status)}</span>
+            ${score}
+          </div>
+        </div>
+        <div style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0;margin-top:4px"></div>
+      </div>
+      <div class="map-lead-address">📍 ${escHtml(lead.address)}</div>
+      ${distBadge}
+      <div class="map-btns">
+        <button class="map-btn-maps" onclick="event.stopPropagation();openMapSearch('${lead.address.replace(/'/g,"\\'")}')">
+          🗺️ Voir sur Maps
+        </button>
+        <button class="map-btn-nav" onclick="event.stopPropagation();window.open('https://waze.com/ul?q=${encodeURIComponent(lead.address)}&navigate=yes','_blank')" style="background:#33ccff">
+          <svg width="16" height="16" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="24" cy="22" rx="18" ry="16" fill="white"/><ellipse cx="18" cy="20" rx="3" ry="3.5" fill="#33ccff"/><ellipse cx="30" cy="20" rx="3" ry="3.5" fill="#33ccff"/><path d="M18 27 Q24 32 30 27" stroke="#33ccff" stroke-width="2.5" stroke-linecap="round" fill="none"/><ellipse cx="24" cy="22" rx="18" ry="16" stroke="#33ccff" stroke-width="2" fill="none"/><path d="M34 36 Q38 44 30 42" fill="white" stroke="#33ccff" stroke-width="1.5"/></svg>
+          Waze
+        </button>
+        <button class="map-btn-call" onclick="event.stopPropagation();callPhone('${lead.phone}')">📞</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Géocoder en arrière-plan les leads sans coordonnées
+  filtered.filter(l => l.address && !l.lat).forEach(lead => {
+    geocodeAddress(lead, lead.address);
+  });
+
+  // Status
+  const proxText = document.getElementById('prox-status-text');
+  if (userPos) {
+    const near = leads.filter(l => l.lat && l.lng && distKm(userPos.lat, userPos.lng, l.lat, l.lng) <= PROX_RADIUS_KM);
+    proxText.textContent = near.length > 0
+      ? `🔔 ${near.length} client${near.length>1?'s':''} à moins de 20 min de toi !`
+      : '✅ Aucun client dans les 20 min autour de toi';
+    document.getElementById('prox-status').classList.add('active');
+  } else {
+    proxText.textContent = `📍 ${withAddr} client${withAddr>1?'s':''} avec adresse${noAddr > 0 ? ` · ${noAddr} sans adresse` : ''}`;
+  }
+
+  // Badge nav
+  if (userPos) {
+    const nearCount = leads.filter(l => l.lat && l.lng && distKm(userPos.lat, userPos.lng, l.lat, l.lng) <= PROX_RADIUS_KM).length;
+    const badge = document.getElementById('nav-map-badge');
+    if (badge) { badge.textContent = nearCount > 0 ? nearCount : ''; badge.className = nearCount > 0 ? 'nav-badge visible' : 'nav-badge'; }
+  }
+}
+
+function locateMe() {
+  if (!navigator.geolocation) { toast('Géolocalisation non disponible'); return; }
+  toast('🎯 Localisation en cours...');
+  navigator.geolocation.getCurrentPosition(pos => {
+    userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    document.getElementById('prox-status').classList.add('active');
+    renderMapPage();
+    checkProximity();
+    startProximityWatch();
+  }, () => toast('❌ Position refusée — vérifie les permissions'), { enableHighAccuracy: true, timeout: 10000 });
+}
+
+function startProximityWatch() {
+  if (watchId) navigator.geolocation.clearWatch(watchId);
+  watchId = navigator.geolocation.watchPosition(pos => {
+    userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    checkProximity();
+  }, null, { enableHighAccuracy: true, maximumAge: 30000, timeout: 15000 });
+}
+
+function checkProximity() {
+  if (!userPos) return;
+  const now = Date.now();
+  const COOLDOWN = 30 * 60 * 1000;
+  leads.forEach(lead => {
+    if (!lead.lat || !lead.lng || lead.status === 'Signé') return;
+    const dist = distKm(userPos.lat, userPos.lng, lead.lat, lead.lng);
+    if (dist <= PROX_RADIUS_KM) {
+      const lastAlert = proxAlertShown[lead.id] || 0;
+      if (now - lastAlert > COOLDOWN) {
+        proxAlertShown[lead.id] = now;
+        showProxAlert(lead, dist);
+      }
+    }
+  });
+}
+
+function showProxAlert(lead, dist) {
+  const mins = Math.round(dist * 2);
+  document.getElementById('prox-alert-name').textContent = lead.name;
+  document.getElementById('prox-alert-dist').textContent = `à environ ${mins} min de toi (${dist.toFixed(1)} km)`;
+  document.getElementById('prox-alert-note').textContent = lead.note ? lead.note.slice(0, 100) + (lead.note.length > 100 ? '…' : '') : '';
+  document.getElementById('prox-alert-call').href = `tel:${lead.phone}`;
+  document.getElementById('prox-alert-wa').href = waLink(lead.phone, lead.aiMessage || customMessages[1]);
+  const navBtn = document.getElementById('prox-alert-nav');
+  if (navBtn && lead.address) navBtn.onclick = () => openNav(lead.address);
+  document.getElementById('prox-alert').classList.add('show');
+  if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+  if (Notification.permission === 'granted') {
+    new Notification(`📍 ${lead.name} est à ~${mins} min !`, {
+      body: `${lead.note?.slice(0, 80) || lead.address || ''} — Tu fais un crochet ?`,
+      tag: 'prox-' + lead.id
+    });
+  }
+}
+
+function dismissProxAlert() {
+  document.getElementById('prox-alert').classList.remove('show');
+}
+
+// Distance haversine en km
+function distKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// Géocodage via Nominatim
+async function geocodeAddress(lead, address) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address + ', France')}&format=json&limit=1`;
+    const res = await fetch(url, { headers: { 'Accept-Language': 'fr', 'User-Agent': 'Taliggo CRM' } });
+    const data = await res.json();
+    if (data.length > 0) {
+      lead.lat = parseFloat(data[0].lat);
+      lead.lng = parseFloat(data[0].lon);
+      save();
+    }
+  } catch(e) {}
+}
+
+// Géocoder les leads avec adresse au chargement
+async function geocodePending() {
+  const pending = leads.filter(l => l.address && !l.lat);
+  for (const lead of pending) {
+    await geocodeAddress(lead, lead.address);
+    await new Promise(r => setTimeout(r, 1200));
+  }
+}
+setTimeout(geocodePending, 3000);
+
+</script>
+</body>
+</html>
